@@ -1,0 +1,95 @@
+.book-card {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column; 
+}
+
+.book-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.book-cover-container {
+  position: relative;
+  width: 100%;
+  height: 200px; /* Altura de la portada ajustada para que el título quepa */
+  background-color: #f5f5f5; /* Color mientras carga la imagen */
+  display: flex;
+  align-items: center; /* Centrar el título verticalmente */
+  justify-content: center; /* Centrar el título horizontalmente */
+  overflow: hidden; /* Asegurar que nada se desborde */
+}
+
+.book-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Asegura que la imagen cubra el espacio */
+  filter: brightness(0.7); /* Oscurece la imagen para que el texto resalte */
+}
+
+.book-title-overlay { /* Título que va sobre la imagen */
+  position: absolute;
+  color: rgb(255, 255, 255);
+  font-size: 1.5rem; /* Tamaño de fuente más grande para el título */
+  font-weight: bold;
+  text-align: center;
+  padding: 0.5rem;
+  word-break: break-word; /* Rompe palabras largas */
+  line-height: 1.2;
+}
+
+
+.book-info {
+  padding: 0.75rem 1rem 1rem; /* Padding ajustado */
+  flex-grow: 1; /* Para que ocupe el espacio restante y empuje el botón hacia abajo */
+  display: flex;
+  flex-direction: column;
+}
+
+.book-subtitle { /* Este es el título que irá debajo de la imagen (el "Cálculo de una Variable") */
+  font-size: 0.95rem; /* Más pequeño para subtítulo */
+  font-weight: 500;
+  color: #333;
+  margin: 0 0 0.75rem 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.book-tags {
+  margin-bottom: 0.75rem; /* Margen ajustado */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem; /* Espacio entre tags ajustado */
+}
+
+.book-tag {
+  background-color: #eef5ff;
+  color: #0056b3;
+  padding: 0.2rem 0.5rem; /* Padding de tags ajustado */
+  border-radius: 4px;
+  font-size: 0.7rem; /* Tamaño de fuente de tags ajustado */
+  font-weight: 500;
+}
+
+.view-book-btn {
+  display: block;
+  width: 100%;
+  background-color: #007bff;
+  color: rgb(255, 255, 255);
+  text-align: center;
+  padding: 0.6rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background-color 0.3s;
+  margin-top: auto;
+}
+
+.view-book-btn:hover {
+  background-color: #0056b3;
+}

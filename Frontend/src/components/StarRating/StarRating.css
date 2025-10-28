@@ -1,0 +1,10 @@
+.star-rating-container {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: #f0c000; /* Color de las estrellas */
+}
+
+.star-rating-container svg {
+  font-size: 1.1rem;
+}

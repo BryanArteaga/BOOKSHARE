@@ -1,0 +1,58 @@
+import supabase from '../config/db.js';
+
+export const crearLibro = async (req, res) => {
+  try {
+    const { titulo, autor, materia, estado, descripcion, foto_url, disponible,fecha_publicacion, id_usuario } = req.body
+    const { data, error } = await supabase
+      .from('libro')
+      .insert([{ titulo, autor, materia, estado, descripcion, foto_url, disponible,fecha_publicacion, id_usuario }])
+      .select()
+    if (error) throw error
+    res.status(201).json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export const obtenerLibro = async (req, res) => {
+  try {
+    const { data, error } = await supabase.from('libro').select('*')
+    if (error) throw error
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export const obtenerLibroPorId = async (req, res) => {
+  const { id } = req.params
+  try {
+    const { data, error } = await supabase.from('libro').select('*').eq('id_libro', id).single()
+    if (error) throw error
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export const actualizarLibro = async (req, res) => {
+  const { id } = req.params
+  try {
+    const { data, error } = await supabase.from('libro').update(req.body).eq('id_libro', id).select()
+    if (error) throw error
+    res.json(data)
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}
+
+export const borrarLibro = async (req, res) => {
+  const { id } = req.params
+  try {
+    const { error } = await supabase.from('libro').delete().eq('id_libro', id)
+    if (error) throw error
+    res.json({ message: 'Libro eliminado correctamente' })
+  } catch (error) {
+    res.status(500).json({ error: error.message })
+  }
+}

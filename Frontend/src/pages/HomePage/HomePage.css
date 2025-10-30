@@ -1,0 +1,147 @@
+body, #root, .App {
+  margin: 0;
+  background-color: #f8f9fa;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
+    Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+.home-layout {
+  display: flex;
+  height: 100vh; /* Ocupa toda la altura de la ventana */
+  width: 100%;
+}
+
+
+.home-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* 1. HEADER (FIJO) */
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  /* Añadimos padding aquí para que sea parte de la sección fija */
+  padding: 2rem 2rem 1.5rem 2rem;
+  
+  flex-shrink: 0; /* Evita que el header se encoja */
+  border-bottom: 1px solid #e0e0e0; /* Línea divisoria */
+  background-color: #f8f9fa; /* Mismo color de fondo */
+}
+
+.content-header h1 {
+  margin: 0;
+  font-size: 2rem;
+  color: #333;
+}
+
+.search-bar {
+  display: flex; 
+  gap: 0.75rem; 
+  width: 100%; 
+  max-width: 500px;
+}
+
+.search-input {
+  flex-grow: 1; 
+  padding: 0.8rem 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.search-input::placeholder { color: #888; }
+
+.search-input:focus {
+  outline: none;
+  border-color: #007bff;
+  box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+}
+
+.search-button {
+  padding: 0.8rem 1.2rem;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.search-button:hover { background-color: #0056b3; }
+
+
+.book-grid-container {
+  flex-grow: 1;
+  overflow-y: auto; 
+  
+  /* Padding interno para que los libros no se peguen a los bordes */
+  padding: 1.5rem 2rem; 
+}
+
+/* El grid (cuadrícula) para los libros */
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr); 
+  gap: 1.5rem; 
+}
+
+.no-books-message {
+  grid-column: 1 / -1; 
+  text-align: center;
+  color: #666;
+  font-size: 1.1rem;
+  padding: 2rem;
+}
+
+
+/* --- (ESTILOS RESPONSIVE - MODO TELÉFONO) --- */
+@media (max-width: 768px) {
+  
+  .home-layout {
+    flex-direction: column; 
+    height: auto; /* En móvil, la altura es automática */
+  }
+
+  .home-content {
+    height: auto; 
+    overflow: visible; 
+  }
+
+  .content-header {
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem;
+  }
+
+  .content-header h1 {
+    font-size: 1.7rem;
+    text-align: center; 
+    margin-bottom: 1rem;
+  }
+  
+  .search-bar {
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .book-grid-container {
+    overflow-y: visible; /* Se quita el scroll interno */
+    padding: 1.5rem;
+  }
+
+  .book-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem; 
+  }
+}

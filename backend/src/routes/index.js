@@ -5,9 +5,11 @@ import calificacionRoutes from './calificacionRoutes.js';
 import intercambioRoutes from './intercambioRoutes.js';
 import mensajeRoutes from './mensajeRoutes.js';
 import chatRoutes from './chatRoutes.js';
+import authRoutes from './authRoutes.js';
 
 const router = express.Router();
 
+router.use('/auth', authRoutes);
 router.use('/usuarios', usuarioRoutes);
 router.use('/libros', libroRoutes );
 router.use('/calificacion', calificacionRoutes)

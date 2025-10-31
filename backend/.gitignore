@@ -1,0 +1,47 @@
+# 🧠 Entorno
+.env
+.env.local
+.env.*.local
+
+# 📦 Dependencias
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 🧰 Compilación / salida temporal
+dist/
+build/
+tmp/
+cache/
+coverage/
+
+# ⚙️ Sistema / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# 🐳 Docker
+docker-compose.override.yml
+*.pid
+
+# 🧾 Logs
+logs/
+*.log
+
+# 🧪 Tests temporales
+jest-html-reporters-*.html
+
+# 🧍 Archivos de Supabase (solo si generas claves locales)
+supabase/.branches
+supabase/.env
+supabase/.temp
+
+# 💾 Archivos sensibles o privados
+*.pem
+*.key
+*.crt
+*.sqlite
+*.db

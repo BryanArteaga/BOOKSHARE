@@ -1,57 +1,63 @@
 import supabase from '../config/db.js';
 
-// Obtener usuarios
-export const obtenerUsuarios = async (req, res) => {
-  const { data, error } = await supabase.from('usuario').select('*');
-  if (error) return res.status(400).json({ error: error.message });
-  res.json(data);
-};
-
-// Crear usuario
-export const crearUsuario = async (req, res) => {
-  const { nombre, apellido, universidad, carrera } = req.body;
-  const { data, error } = await supabase
-    .from('usuario')
-    .insert([{ nombre, apellido, universidad, carrera }])
-    .select();
-
-  if (error) return res.status(400).json({ error: error.message });
-  res.status(201).json(data);
-};
-
-// Obtener usuario por ID
+//Obtener perfil del usuario autenticado
 export const obtenerUsuarioId = async (req, res) => {
   const { id } = req.params;
-  const { data, error } = await supabase
-    .from('usuario')
-    .select('*')
-    .eq('id_usuario', id)
-    .single();
 
-  if (error) return res.status(404).json({ error: 'Usuario no encontrado' });
-  res.json(data);
+  try {
+    const { data, error } = await supabase
+      .from('usuario')
+      .select('*')
+      .eq('id_usuario', id)
+      .single();
+
+    if (error) throw error;
+
+    res.status(200).json(data);
+  } catch (err) {
+    res.status(404).json({ error: 'Usuario no encontrado o no autorizado' });
+  }
 };
 
-// Actualizar usuario
+//Actualizar perfil
 export const actualizarUsuario = async (req, res) => {
   const { id } = req.params;
   const { nombre, apellido, universidad, carrera } = req.body;
 
-  const { data, error } = await supabase
-    .from('usuario')
-    .update({ nombre, apellido, universidad, carrera })
-    .eq('id_usuario', id)
-    .select();
+  try {
+    const { data, error } = await supabase
+      .from('usuario')
+      .update({ nombre, apellido, universidad, carrera })
+      .eq('id_usuario', id)
+      .select()
+      .single();
 
-  if (error) return res.status(400).json({ error: error.message });
-  res.json(data);
+    if (error) throw error;
+
+    res.status(200).json({
+      message: 'Usuario actualizado correctamente',
+      usuario: data
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 };
 
-// Eliminar usuario
+// ❌ Eliminar perfil (opcional)
 export const eliminarUsuario = async (req, res) => {
   const { id } = req.params;
-  const { error } = await supabase.from('usuario').delete().eq('id_usuario', id);
 
-  if (error) return res.status(400).json({ error: error.message });
-  res.json({ message: 'Usuario eliminado correctamente' });
+  try {
+    const { error } = await supabase
+      .from('usuario')
+      .delete()
+      .eq('id_usuario', id);
+
+    if (error) throw error;
+
+    res.status(200).json({ message: 'Usuario eliminado correctamente' });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 };
+

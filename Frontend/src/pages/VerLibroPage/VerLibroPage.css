@@ -1,0 +1,165 @@
+.ver-libro-layout {
+  display: flex;
+  padding: 2.5rem;
+  gap: 2.5rem;
+  height: 100vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  background-color: #ffffff;
+}
+
+.libro-cover-wrapper {
+  flex-basis: 40%;
+  flex-shrink: 0;
+  max-width: 400px;
+}
+
+.libro-cover-full {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  object-fit: cover;
+}
+
+.libro-details-wrapper {
+  flex-basis: 60%;
+  display: flex;
+  flex-direction: column;
+}
+
+.libro-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #222;
+  margin: 0;
+}
+
+.libro-subtitle {
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: #555;
+  margin: 0.25rem 0 0 0;
+}
+
+.libro-author {
+  font-size: 1.1rem;
+  color: #666;
+  margin: 0.5rem 0 1.5rem 0;
+}
+
+.libro-tipo-badge {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: 0.8rem;
+  margin-bottom: 1.5rem;
+  align-self: flex-start;
+}
+.tipo-prestamo {
+  background-color: #e6f7ec;
+  color: #006421;
+}
+.tipo-intercambio {
+  background-color: #eef5ff;
+  color: #0056b3;
+}
+
+.libro-publisher-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+.libro-publisher-info span {
+  font-size: 1rem;
+  color: #555;
+}
+.libro-publisher-info strong {
+  font-size: 1.1rem;
+  color: #007bff;
+}
+
+.libro-tags-section {
+  margin-bottom: 2rem;
+}
+.libro-tags-section h3 {
+  margin: 0 0 0.75rem 0;
+  font-size: 1rem;
+  color: #333;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.libro-tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.libro-tag-item {
+  background-color: #f1f1f1;
+  color: #444;
+  padding: 0.4rem 0.8rem;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.chat-btn {
+  display: inline-block;
+  padding: 1rem 1.5rem;
+  background-color: #007bff;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+  transition: background-color 0.3s;
+  margin-top: auto;
+  align-self: flex-start;
+}
+.chat-btn:hover {
+  background-color: #0056b3;
+}
+
+.ver-libro-container.not-found {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  text-align: center;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .ver-libro-layout {
+    flex-direction: column;
+    height: auto;
+    padding: 1.5rem;
+    gap: 1.5rem;
+  }
+  .libro-cover-wrapper {
+    max-width: 100%;
+    flex-basis: auto;
+  }
+  .libro-details-wrapper {
+    flex-basis: auto;
+  }
+  .libro-title {
+    font-size: 2rem;
+  }
+  .libro-subtitle {
+    font-size: 1.2rem;
+  }
+  .chat-btn {
+    align-self: stretch;
+    margin-top: 1rem;
+  }
+}

@@ -1,0 +1,154 @@
+.perfil-page-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #f8f9fa;
+}
+
+/* 1. HEADER (FIJO) */
+.perfil-header {
+  padding: 1.5rem; /* Menos padding en móvil */
+  flex-shrink: 0;
+  border-bottom: 1px solid #e0e0e0;
+  background-color: #f8f9fa;
+}
+
+.perfil-header h1 {
+  margin: 0;
+  font-size: 1.7rem; /* Título más pequeño en móvil */
+  color: #333;
+}
+.perfil-header p {
+  margin: 0.25rem 0 0 0;
+  font-size: 0.9rem; /* Subtítulo más pequeño en móvil */
+  color: #666;
+}
+
+.perfil-content-scroll {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+}
+
+
+.perfil-grid-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.form-card {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  padding: 1.5rem;
+  box-sizing: border-box;
+}
+
+
+.form-card h2 {
+  margin-top: 0;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 0.75rem;
+  color: #333;
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+  color: #444;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.form-group input:disabled {
+  background-color: #f4f4f4;
+  color: #888;
+  cursor: not-allowed;
+}
+
+.form-actions {
+  text-align: right;
+  margin-top: 1.5rem;
+}
+
+.save-btn {
+  padding: 0.75rem 1.5rem;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.save-btn:hover {
+  background-color: #0056b3;
+}
+
+.success-message {
+  color: #006421;
+  background-color: #e6f7ec;
+  border: 1px solid #b7ebc9;
+  padding: 0.75rem;
+  border-radius: 4px;
+  margin-top: 1rem;
+  text-align: center;
+}
+
+.error-message {
+  color: #d93025;
+  background-color: #fdeeee;
+  border: 1px solid #fbcac6;
+  padding: 0.75rem;
+  border-radius: 4px;
+  margin-top: 1rem;
+  text-align: center;
+}
+
+
+
+@media (min-width: 1024px) {
+  
+  .perfil-header {
+    padding: 2rem;
+  }
+  .perfil-header h1 {
+    font-size: 2rem;
+  }
+  .perfil-header p {
+    font-size: 1rem;
+  }
+
+  .perfil-content-scroll {
+    padding: 2rem;
+  }
+
+  .perfil-grid-layout {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    max-width: 1400px;
+  }
+
+  .form-card {
+    padding: 2rem;
+  }
+}

@@ -4,12 +4,15 @@ import {
   obtenerMensajesPorChat,
   eliminarMensaje,
 } from '../controllers/mensajeController.js';
+import { verifySupabaseToken } from '../middlewares/authMiddleware.js';
+import { validateBody } from '../middlewares/validateBody.js';
+import { mensajeSchema } from '../schemas/mensajeSChema.js';
 
 const router = express.Router();
 
 // Rutas para los mensajes
-router.post('/', crearMensaje);
-router.get('/:id_chat', obtenerMensajesPorChat);
-router.delete('/:id_mensaje', eliminarMensaje);
+router.post('/', verifySupabaseToken, validateBody(mensajeSchema), crearMensaje);
+router.get('/:id_chat', verifySupabaseToken, obtenerMensajesPorChat);
+router.delete('/:id_mensaje', verifySupabaseToken, eliminarMensaje);
 
 export default router;

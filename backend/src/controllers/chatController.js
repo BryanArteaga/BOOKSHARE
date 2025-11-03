@@ -16,7 +16,7 @@ export const crearChat = async (req, res) => {
       )
       .single();
 
-    if (checkError && checkError.code !== "PGRST116") throw checkError; // ignorar "no rows"
+    if (checkError && checkError.code !== "PGRST116") throw checkError;
 
     if (existente) {
       return res.status(200).json({ message: "El chat ya existe.", chat: existente });

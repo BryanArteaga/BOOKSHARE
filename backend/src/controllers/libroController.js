@@ -3,6 +3,21 @@ import supabase from '../config/db.js';
 export const crearLibro = async (req, res) => {
   try {
     const { titulo, autor, materia, estado, descripcion, foto_url, disponible,fecha_publicacion, id_usuario } = req.body
+    const { data: existente, error: checkError } = await supabase
+      .from('libro')
+      .select('id_libro')
+      .eq('id_usuario', id_usuario)
+      .eq('titulo', titulo)
+      .eq('autor', autor)
+      .maybeSingle();
+
+    if (checkError) throw checkError;
+
+    if (existente) {
+      return res.status(400).json({
+        error: 'Ya tienes un libro con el mismo título y autor registrado.',
+      });
+    }
     const { data, error } = await supabase
       .from('libro')
       .insert([{ titulo, autor, materia, estado, descripcion, foto_url, disponible,fecha_publicacion, id_usuario }])

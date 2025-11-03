@@ -5,12 +5,13 @@ import {
     crearChat,
     borrarChat
 } from '../controllers/chatController.js'
+import { verifySupabaseToken } from '../middlewares/authMiddleware.js'
 
 const router = express.Router()
 
-router.get('/', listarChatsUsuario)
-router.post('/', crearChat)
-router.get('/:id', obtenerChatPorId)
-router.delete('/:id', borrarChat)
+router.get('/', verifySupabaseToken, listarChatsUsuario)
+router.post('/', verifySupabaseToken, crearChat)
+router.get('/:id', verifySupabaseToken, obtenerChatPorId)
+router.delete('/:id', verifySupabaseToken, borrarChat)
 
 export default router

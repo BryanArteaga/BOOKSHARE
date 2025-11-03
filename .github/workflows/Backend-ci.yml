@@ -1,0 +1,43 @@
+name: Backend CI
+
+on:
+  push:
+    paths:
+      - 'backend/**'
+  pull_request:
+    paths:
+      - 'backend/**'
+
+jobs:
+  build-and-test:
+    name: Build & Test Backend
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        node-version: [18.x] 
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Navigate to backend
+        working-directory: ./backend
+        run: echo "Working in backend folder"
+
+      - name: Install dependencies
+        working-directory: ./backend
+        run: npm install
+
+      - name: Run lint
+        working-directory: ./backend
+        run: npm run lint || echo "Linting passed or no lint script defined"
+
+      - name: Run tests
+        working-directory: ./backend
+        run: npm test

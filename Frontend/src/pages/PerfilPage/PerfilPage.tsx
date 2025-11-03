@@ -1,53 +1,138 @@
-import React, { useState } from 'react';
-import './PerfilPage.css';
+import React, { useEffect, useState } from "react";
+import "./PerfilPage.css";
+import { getUserProfile, updateUserProfile } from "../../api/user.ts";
 
-// --- DATOS DE SIMULACIÓN (Esto vendría del backend) ---
-const mockUserData = {
-  fullName: 'Denyer Meza',
-  cedula: '1234567890', // La cédula no debe ser editable
-  email: 'denyer@email.com',
-};
-// --- FIN DE DATOS DE SIMULACIÓN ---
-
+interface Usuario {
+  id_usuario?: string;
+  email?: string;
+  nombre?: string;
+  apellido?: string;
+  universidad?: string;
+  carrera?: string;
+}
 
 const PerfilPage: React.FC = () => {
-  const [fullName, setFullName] = useState(mockUserData.fullName);
-  const [email, setEmail] = useState(mockUserData.email);
-  
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  
-  // Mensajes
-  const [profileMessage, setProfileMessage] = useState('');
-  const [passwordMessage, setPasswordMessage] = useState('');
+  const [user, setUser] = useState<Usuario | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [profileMessage, setProfileMessage] = useState("");
 
-  const handleProfileSubmit = (e: React.FormEvent) => {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
+
+  useEffect(() => {
+    document.body.classList.add("perfil-page");
+    return () => document.body.classList.remove("perfil-page");
+  }, []);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser) {
+      window.location.href = "/login";
+      return;
+    }
+    const parsed = JSON.parse(storedUser);
+    const userId = parsed?.id || parsed?.id_usuario;
+
+    if (userId) {
+      getUserProfile(userId)
+        .then((data) => setUser(data))
+        .catch((err) => console.error(err))
+        .finally(() => setLoading(false));
+    }
+  }, []);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser) {
+      window.location.href = "/login";
+      return;
+    }
+
+    const parsed = JSON.parse(storedUser);
+    const userId = parsed?.id || parsed?.id_usuario;
+
+    if (userId) {
+      getUserProfile(userId)
+        .then((data) => {
+          setUser({
+            ...data,
+            email: parsed.email,
+          });
+        })
+        .catch((err) => console.error(err))
+        .finally(() => setLoading(false));
+    }
+  }, []);
+
+  const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setProfileMessage('');
-    console.log('Actualizando perfil:', { fullName, email });
-    setProfileMessage('¡Perfil actualizado con éxito! (simulado)');
+    setProfileMessage("");
+
+    try {
+      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+      const userId = storedUser?.id || storedUser?.id_usuario;
+
+      const updated = await updateUserProfile(userId, {
+        nombre: user?.nombre,
+        apellido: user?.apellido,
+        universidad: user?.universidad,
+        carrera: user?.carrera,
+      });
+      
+      setUser(updated.usuario || null);
+      setProfileMessage("Perfil actualizado correctamente.");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Error al actualizar el perfil.";
+      setProfileMessage(message);
+    }
   };
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setPasswordMessage('');
-    
+
     if (newPassword.length < 6) {
-      setPasswordMessage('La nueva contraseña debe tener al menos 6 caracteres.');
+      setPasswordMessage(
+        "La nueva contraseña debe tener al menos 6 caracteres."
+      );
       return;
     }
     if (newPassword !== confirmPassword) {
-      setPasswordMessage('Las nuevas contraseñas no coinciden.');
+      setPasswordMessage("Las contraseñas no coinciden.");
       return;
     }
 
-    console.log('Cambiando contraseña...');
-    setPasswordMessage('¡Contraseña cambiada con éxito! (simulado)');
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
+    try {
+      const response = await fetch(
+        "http://localhost:3000/api/auth/actualizar-password",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token: localStorage.getItem("token"),
+            newPassword,
+          }),
+        }
+      );
+
+      const data = await response.json();
+      if (!response.ok)
+        throw new Error(data.error || "Error al actualizar contraseña");
+
+      setPasswordMessage("¡Contraseña actualizada exitosamente!");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Error al cambiar contraseña";
+      setPasswordMessage(message);
+    }
   };
+
+  if (loading) return <p>Cargando perfil...</p>;
 
   return (
     <div className="perfil-page-container">
@@ -57,44 +142,67 @@ const PerfilPage: React.FC = () => {
       </header>
 
       <div className="perfil-content-scroll">
-        
         <div className="perfil-grid-layout">
-        
           <div className="form-card">
             <h2>Información Personal</h2>
             <form onSubmit={handleProfileSubmit}>
               <div className="form-group">
-                <label htmlFor="fullName">Nombre Completo</label>
-                <input
-                  type="text"
-                  id="fullName"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="cedula">Cédula (ID Usuario)</label>
-                <input
-                  type="text"
-                  id="cedula"
-                  value={mockUserData.cedula}
-                  disabled // El ID de usuario no debe cambiar
-                />
-              </div>
-              <div className="form-group">
-                <label htmlFor="email">Email</label>
+                <label>Email</label>
                 <input
                   type="email"
-                  id="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  value={user?.email || ""}
+                  onChange={(e) => setUser({ ...user, email: e.target.value })}
                 />
               </div>
-              
-              {profileMessage && <p className="success-message">{profileMessage}</p>}
-              
+
+              <div className="form-group">
+                <label>Nombre</label>
+                <input
+                  type="text"
+                  value={user?.nombre || ""}
+                  onChange={(e) => setUser({ ...user, nombre: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Apellido</label>
+                <input
+                  type="text"
+                  value={user?.apellido || ""}
+                  onChange={(e) =>
+                    setUser({ ...user, apellido: e.target.value })
+                  }
+                />
+              </div>
+              <div className="form-group">
+                <label>Universidad</label>
+                <input
+                  type="text"
+                  value={user?.universidad || ""}
+                  onChange={(e) =>
+                    setUser({ ...user, universidad: e.target.value })
+                  }
+                />
+              </div>
+              <div className="form-group">
+                <label>Carrera</label>
+                <input
+                  type="text"
+                  value={user?.carrera || ""}
+                  onChange={(e) =>
+                    setUser({ ...user, carrera: e.target.value })
+                  }
+                />
+              </div>
+
+              {profileMessage && (
+                <p className="success-message">{profileMessage}</p>
+              )}
+
               <div className="form-actions">
-                <button type="submit" className="save-btn">Guardar Cambios</button>
+                <button type="submit" className="save-btn">
+                  Guardar Cambios
+                </button>
               </div>
             </form>
           </div>
@@ -103,44 +211,49 @@ const PerfilPage: React.FC = () => {
             <h2>Cambiar Contraseña</h2>
             <form onSubmit={handlePasswordSubmit}>
               <div className="form-group">
-                <label htmlFor="currentPassword">Contraseña Actual</label>
+                <label>Contraseña Actual</label>
                 <input
                   type="password"
-                  id="currentPassword"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="••••••••"
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="newPassword">Nueva Contraseña</label>
+                <label>Nueva Contraseña</label>
                 <input
                   type="password"
-                  id="newPassword"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="•••••••• (mín. 6 caracteres)"
                 />
               </div>
               <div className="form-group">
-                <label htmlFor="confirmPassword">Confirmar Nueva Contraseña</label>
+                <label>Confirmar Contraseña</label>
                 <input
                   type="password"
-                  id="confirmPassword"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••"
                 />
               </div>
 
-              {passwordMessage && <p className={passwordMessage.includes('éxito') ? 'success-message' : 'error-message'}>{passwordMessage}</p>}
-              
+              {passwordMessage && (
+                <p
+                  className={
+                    passwordMessage.includes("exitosamente")
+                      ? "success-message"
+                      : "error-message"
+                  }
+                >
+                  {passwordMessage}
+                </p>
+              )}
+
               <div className="form-actions">
-                <button type="submit" className="save-btn">Actualizar Contraseña</button>
+                <button type="submit" className="save-btn">
+                  Actualizar Contraseña
+                </button>
               </div>
             </form>
           </div>
-
         </div>
       </div>
     </div>

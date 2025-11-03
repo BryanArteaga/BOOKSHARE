@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import "./PublicarLibroPage.css";
 import { createBook } from "../../api/books.ts";
 
-type EstadoLibro = "Nuevo" | "Usado" | "Deteriorado" | "Otro";
+type EstadoLibro = "Nuevo" | "Usado" | "Deteriorado";
 
 const PublicarLibroPage: React.FC = () => {
   const [titulo, setTitulo] = useState("");
@@ -157,7 +157,6 @@ const PublicarLibroPage: React.FC = () => {
                 <option value="Nuevo">Nuevo</option>
                 <option value="Usado">Usado</option>
                 <option value="Deteriorado">Deteriorado</option>
-                <option value="Otro">Otro</option>
               </select>
             </div>
 

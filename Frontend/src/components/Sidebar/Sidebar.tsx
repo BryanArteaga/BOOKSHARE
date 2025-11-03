@@ -10,7 +10,6 @@ import {
   FaComments, 
   FaSignOutAlt 
 } from 'react-icons/fa';
-// --- Fin de imports ---
 
 const Sidebar: React.FC = () => {
   return (
@@ -19,7 +18,6 @@ const Sidebar: React.FC = () => {
         BookShare
       </div>
       <nav className="sidebar-nav">
-        {/* Añadimos el componente de icono antes del texto */}
         <NavLink to="/home" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
           <FaHome /> 
           <span>Inicio</span>

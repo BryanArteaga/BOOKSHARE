@@ -4,11 +4,12 @@ import {
   actualizarUsuario,
   eliminarUsuario,
 } from "../controllers/usuarioController.js";
+import { verifySupabaseToken } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-router.get("/:id", obtenerUsuarioId);
-router.put("/:id", actualizarUsuario);
-router.delete("/:id", eliminarUsuario);
+router.get("/:id", verifySupabaseToken, obtenerUsuarioId);
+router.put("/:id", verifySupabaseToken, actualizarUsuario);
+router.delete("/:id", verifySupabaseToken, eliminarUsuario);
 
 export default router;

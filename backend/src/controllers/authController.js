@@ -14,12 +14,12 @@ export const register = async (req, res) => {
     });
 
     if (authError) {
-      console.error('Auth signUp error:', authError);
+      console.error('Error de autenticación error:', authError);
       return res.status(400).json({ error: authError.message || authError });
     }
 
     const user = authData?.user;
-    console.log('Auth user created:', user?.id);
+    console.log('Usuario Creado:', user?.id);
 
     if (!user || !user.id) {
       console.error('No se obtuvo user.id tras signUp:', authData);
@@ -68,8 +68,23 @@ export const login = async (req, res) => {
     });
 
     if (error) throw error;
-    res.status(200).json({ message: 'Inicio de sesión exitoso', user: data.user });
+
+    const { user, session } = data; // ✅ extraemos session correctamente
+
+    if (!session) {
+      return res.status(401).json({ error: 'No se generó sesión, revisa el email o confirmación.' });
+    }
+
+    return res.status(200).json({
+      message: 'Inicio de sesión exitoso',
+      user,
+      token: session.access_token,       // ✅ ahora sí existe
+      refresh_token: session.refresh_token,
+      expires_in: session.expires_in
+    });
   } catch (error) {
+    console.error('Error en login:', error.message);
     res.status(400).json({ error: error.message });
   }
 };
+

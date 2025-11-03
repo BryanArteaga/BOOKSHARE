@@ -1,35 +1,35 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import React from 'react';
+import { Routes, Route } from 'react-router-dom';
+import MainLayout from './components/MainLayout/MainLayout';
+import HomePage from './pages/HomePage/HomePage';
+import PerfilPage from './pages/PerfilPage/PerfilPage';
+import MisLibrosPage from './pages/MisLibrosPage/MisLibrosPage';
+import PublicarLibroPage from './pages/PublicarLibroPage/PublicarLibroPage';
+import VerLibroPage from './pages/VerLibroPage/VerLibroPage';
+import Login from './pages/Login/Login';
+import Registro from './pages/Registro/Registro';
+import RecuperarPassword from './pages/RecuperarPassword/RecuperarPassword';
+import EstablecerNuevaPassword from './pages/EstablecerNuevaPassword/EstablecerNuevaPassword';
+import './App.css';
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/registro" element={<Registro />} />
+      <Route path="/recuperar-password" element={<RecuperarPassword />} />
+      <Route path="/nueva-password" element={<EstablecerNuevaPassword />} />
+
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/perfil" element={<PerfilPage />} />
+        <Route path="/mis-libros" element={<MisLibrosPage />} />
+        <Route path="/publicar" element={<PublicarLibroPage />} />
+        <Route path="/libro/:id" element={<VerLibroPage />} />
+
+      </Route>
+    </Routes>
+  );
 }
 
-export default App
+export default App;

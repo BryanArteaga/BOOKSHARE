@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import "./Login.css";
 import { loginRequest } from "../../api/auth.ts";
 
@@ -11,28 +11,54 @@ const Login: React.FC = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  useEffect(() => {
+    document.body.classList.add("login-page");
+    return () => document.body.classList.remove("login-page");
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
     if (!email || !password) {
       setError("Por favor, completa todos los campos.");
+      setLoading(false);
       return;
     }
 
     try {
-      setLoading(true);
       const res = await loginRequest(email, password);
+      if (!res.token || !res.user) {
+        setError(
+          "Tu cuenta aún no está verificada. Revisa tu correo electrónico."
+        );
+        setLoading(false);
+        return;
+      }
 
       localStorage.setItem("token", res.token);
       localStorage.setItem("user", JSON.stringify(res.user));
-      window.location.href = "/";
-    } catch (err) {
+      window.location.href = "/home";
+    } catch (err: unknown) {
       if (err instanceof Error) {
-        setError(err.message || "Error al iniciar sesión");
+        const msg = err.message.toLowerCase();
+        if (
+          msg.includes("email not confirmed") ||
+          msg.includes("confirmation") ||
+          msg.includes("verificado")
+        ) {
+          setError(
+            "Tu cuenta aún no está verificada. Revisa tu correo electrónico."
+          );
+        } else {
+          setError(err.message || "Error al iniciar sesión.");
+        }
       } else {
-        setError("Error desconocido");
+        setError("Error al iniciar sesión.");
       }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -46,12 +72,14 @@ const Login: React.FC = () => {
           <button
             className={`role-btn ${role === "estudiante" ? "active" : ""}`}
             onClick={() => setRole("estudiante")}
+            type="button"
           >
             Estudiante
           </button>
           <button
             className={`role-btn ${role === "admin" ? "active" : ""}`}
             onClick={() => setRole("admin")}
+            type="button"
           >
             Admin
           </button>
@@ -85,8 +113,8 @@ const Login: React.FC = () => {
         </form>
 
         <div className="login-footer">
-          <a href="#/registro">¿No tienes cuenta? Regístrate</a>
-          <a href="#/olvide-password">¿Olvidaste tu contraseña?</a>
+          <a href="/registro">¿No tienes cuenta? Regístrate</a>
+          <a href="/recuperar-password">¿Olvidaste tu contraseña?</a>
         </div>
       </div>
     </div>

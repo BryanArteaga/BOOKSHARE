@@ -7,7 +7,7 @@ body, #root, .App {
 
 .home-layout {
   display: flex;
-  height: 100vh; /* Ocupa toda la altura de la ventana */
+  height: 100vh;
   width: 100%;
 }
 
@@ -20,18 +20,14 @@ body, #root, .App {
   overflow: hidden;
 }
 
-/* 1. HEADER (FIJO) */
 .content-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  
-  /* Añadimos padding aquí para que sea parte de la sección fija */
   padding: 2rem 2rem 1.5rem 2rem;
-  
-  flex-shrink: 0; /* Evita que el header se encoja */
-  border-bottom: 1px solid #e0e0e0; /* Línea divisoria */
-  background-color: #f8f9fa; /* Mismo color de fondo */
+  flex-shrink: 0;
+  border-bottom: 1px solid #e0e0e0;
+  background-color: #f8f9fa;
 }
 
 .content-header h1 {
@@ -82,12 +78,9 @@ body, #root, .App {
 .book-grid-container {
   flex-grow: 1;
   overflow-y: auto; 
-  
-  /* Padding interno para que los libros no se peguen a los bordes */
   padding: 1.5rem 2rem; 
 }
 
-/* El grid (cuadrícula) para los libros */
 .book-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr); 
@@ -102,13 +95,9 @@ body, #root, .App {
   padding: 2rem;
 }
 
-
-/* --- (ESTILOS RESPONSIVE - MODO TELÉFONO) --- */
-@media (max-width: 768px) {
-  
-  .home-layout {
-    flex-direction: column; 
-    height: auto; /* En móvil, la altura es automática */
+@media (max-width: 1024px) {
+  .book-grid {
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .home-content {
@@ -136,12 +125,14 @@ body, #root, .App {
   }
 
   .book-grid-container {
-    overflow-y: visible; /* Se quita el scroll interno */
+    overflow-y: visible;
     padding: 1.5rem;
   }
+}
 
+@media (max-width: 768px) {
   .book-grid {
     grid-template-columns: 1fr;
-    gap: 1rem; 
+    gap: 1rem;
   }
 }

@@ -6,6 +6,10 @@
   background-color: #f8f9fa;
 }
 
+body.perfil-page {
+  overflow: hidden;
+}
+
 /* 1. HEADER (FIJO) */
 .perfil-header {
   padding: 1.5rem; /* Menos padding en móvil */

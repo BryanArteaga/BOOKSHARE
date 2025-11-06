@@ -28,8 +28,34 @@ export const crearIntercambio = async (req, res) => {
 // Obtener todos los intercambios
 export const obtenerIntercambios = async (req, res) => {
   try {
-    const { data, error } = await supabase.from('intercambio').select('*');
+    const { usuario, titulo } = req.query;
+
+    if (!usuario) {
+      return res.status(400).json({ error: 'Debe especificar el id del usuario.' });
+    }
+
+    let { data, error } = await supabase
+      .from('intercambio')
+      .select(`
+        id_intercambio,
+        estado,
+        fecha_solicitud,
+        comentario_final,
+        libro:libro!intercambio_id_libro_fkey(titulo, autor),
+        usuario_solicitante:usuario!intercambio_id_usuario_solicitante_fkey(nombre, apellido),
+        usuario_duenio:usuario!intercambio_id_usuario_duenio_fkey(nombre, apellido)
+      `)
+      .or(`id_usuario_solicitante.eq.${usuario},id_usuario_duenio.eq.${usuario}`)
+      .order('fecha_solicitud', { ascending: false });
+
     if (error) throw error;
+
+    if (titulo) {
+      data = data.filter((i) =>
+        i.libro.titulo.toLowerCase().includes(titulo.toLowerCase())
+      );
+    }
+
     res.json(data);
   } catch (error) {
     res.status(500).json({ error: error.message });

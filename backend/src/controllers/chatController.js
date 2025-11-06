@@ -38,14 +38,35 @@ export const crearChat = async (req, res) => {
 
 export const listarChatsUsuario = async (req, res) => {
   try {
-    const { id_usuario } = req.params;
+    const { usuario, nombre } = req.query;
 
-    const { data, error } = await supabase
-      .from("chat")
-      .select("*")
-      .or(`id_usuario_1.eq.${id_usuario},id_usuario_2.eq.${id_usuario}`);
+    if (!usuario) {
+      return res.status(400).json({ error: 'Debe especificar el id del usuario autenticado.' });
+    }
+
+    // Traer todos los chats donde participe el usuario
+    let { data, error } = await supabase
+      .from('chat')
+      .select(`
+        id_chat,
+        id_usuario_1,
+        id_usuario_2,
+        fecha_creacion,
+        usuario_1:usuario!chat_id_usuario_1_fkey(nombre, apellido),
+        usuario_2:usuario!chat_id_usuario_2_fkey(nombre, apellido)
+      `)
+      .or(`id_usuario_1.eq.${usuario},id_usuario_2.eq.${usuario}`);
 
     if (error) throw error;
+
+    // Si se filtra por nombre del otro usuario
+    if (nombre) {
+      data = data.filter(chat => {
+        const otro = chat.id_usuario_1 === usuario ? chat.usuario_2 : chat.usuario_1;
+        const fullName = `${otro?.nombre ?? ''} ${otro?.apellido ?? ''}`.toLowerCase();
+        return fullName.includes(nombre.toLowerCase());
+      });
+    }
 
     res.json(data);
   } catch (error) {

@@ -27,17 +27,31 @@ export const crearLibro = async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: error.message })
   }
-}
+};
 
 export const obtenerLibro = async (req, res) => {
   try {
-    const { data, error } = await supabase.from('libro').select('*')
-    if (error) throw error
-    res.json(data)
+    const { titulo, autor, materia, estado, disponible, id_usuario } = req.query;
+
+    let query = supabase.from('libro').select('*');
+
+    if (titulo) query = query.ilike('titulo', `%${titulo}%`);
+    if (autor) query = query.ilike('autor', `%${autor}%`);
+    if (materia) query = query.ilike('materia', `%${materia}%`);
+    if (estado) query = query.eq('estado', estado);
+    if (id_usuario) query = query.eq('id_usuario', id_usuario);
+    if (disponible !== undefined) query = query.eq('disponible', disponible === 'true');
+
+    const { data, error } = await query.order('fecha_publicacion', { ascending: false });
+    if (error) throw error;
+    if (!data.length) return res.status(404).json({ message: 'No se encontraron libros.' });
+
+    res.json(data);
   } catch (error) {
-    res.status(500).json({ error: error.message })
+    console.error('Error al obtener libros:', error.message);
+    res.status(500).json({ error: error.message });
   }
-}
+};
 
 export const obtenerLibroPorId = async (req, res) => {
   const { id } = req.params
@@ -48,7 +62,7 @@ export const obtenerLibroPorId = async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: error.message })
   }
-}
+};
 
 export const actualizarLibro = async (req, res) => {
   const { id } = req.params
@@ -59,7 +73,7 @@ export const actualizarLibro = async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: error.message })
   }
-}
+};
 
 export const borrarLibro = async (req, res) => {
   const { id } = req.params
@@ -70,4 +84,4 @@ export const borrarLibro = async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: error.message })
   }
-}
+};

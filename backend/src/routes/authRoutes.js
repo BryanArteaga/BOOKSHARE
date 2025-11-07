@@ -6,6 +6,6 @@ import { registerSchema } from '../schemas/authSchema.js';
 const router = express.Router();
 
 router.post('/register', validateBody(registerSchema),register);
-router.get('/login', login);
+router.post('/login', login);
 
 export default router;

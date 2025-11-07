@@ -1,36 +1,36 @@
-import React, { useState } from 'react';
-import './Login.css';
+import React, { useState } from "react";
+import "./Login.css";
+import { loginRequest } from "../../api/auth.ts";
 
-// Definimos los roles de usuario
-type UserRole = 'estudiante' | 'admin';
+type UserRole = "estudiante" | "admin";
 
 const Login: React.FC = () => {
-  const [role, setRole] = useState<UserRole>('estudiante');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [role, setRole] = useState<UserRole>("estudiante");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
-    // Validación simple de frontend
     if (!email || !password) {
-      setError('Por favor, completa todos los campos.');
+      setError("Por favor, completa todos los campos.");
       return;
     }
 
-    // Como es sin backend, solo mostramos en consola
-    console.log(`Iniciando sesión como ${role}`);
-    console.log(`Email: ${email}`);
-    console.log(`Password: ${password}`);
-    
-    // Aquí iría la lógica de autenticación con el backend
-    // Por ahora, simulamos un éxito limpiando los campos
-    if (email && password) {
-        alert(`¡Login exitoso (simulado) como ${role}!`);
-        setEmail('');
-        setPassword('');
+    try {
+      setLoading(true);
+      const res = await loginRequest(email, password);
+
+      localStorage.setItem("token", res.token);
+      localStorage.setItem("user", JSON.stringify(res.user));
+      window.location.href = "/";
+    } catch (err: any) {
+      setError(err.message || "Error al iniciar sesión");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -40,50 +40,45 @@ const Login: React.FC = () => {
         <h2>BOOKSHARE</h2>
         <p>Inicia sesión para continuar</p>
 
-        {/* Selector de Rol */}
         <div className="role-selector">
           <button
-            className={`role-btn ${role === 'estudiante' ? 'active' : ''}`}
-            onClick={() => setRole('estudiante')}
+            className={`role-btn ${role === "estudiante" ? "active" : ""}`}
+            onClick={() => setRole("estudiante")}
           >
             Estudiante
           </button>
           <button
-            className={`role-btn ${role === 'admin' ? 'active' : ''}`}
-            onClick={() => setRole('admin')}
+            className={`role-btn ${role === "admin" ? "active" : ""}`}
+            onClick={() => setRole("admin")}
           >
             Admin
           </button>
         </div>
 
-        {/* Formulario de Login */}
         <form onSubmit={handleSubmit}>
           <div className="input-group">
-            <label htmlFor="email">Email</label>
+            <label>Email</label>
             <input
               type="email"
-              id="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="tu@email.com"
             />
           </div>
           <div className="input-group">
-            <label htmlFor="password">Contraseña</label>
+            <label>Contraseña</label>
             <input
               type="password"
-              id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
             />
           </div>
 
-          {/* Mensaje de Error */}
           {error && <p className="error-message">{error}</p>}
 
-          <button type="submit" className="login-button">
-            Ingresar
+          <button type="submit" className="login-button" disabled={loading}>
+            {loading ? "Ingresando..." : "Ingresar"}
           </button>
         </form>
 

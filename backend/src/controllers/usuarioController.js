@@ -61,3 +61,19 @@ export const eliminarUsuario = async (req, res) => {
   }
 };
 
+//endpoint para guardar token FCM
+export const guardarTokenFCM = async (req, res) => {
+  const { id } = req.params;
+  const { token } = req.body;
+
+  if (!token) return res.status(400).json({ error: "Token FCM requerido." });
+
+  const { error } = await supabase
+    .from("usuario")
+    .update({ fcm_token: token })
+    .eq("id_usuario", id);
+
+  if (error) return res.status(500).json({ error: error.message });
+
+  res.json({ message: "Token FCM guardado correctamente." });
+};

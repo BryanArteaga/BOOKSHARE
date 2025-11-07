@@ -6,6 +6,7 @@ import intercambioRoutes from './intercambioRoutes.js';
 import mensajeRoutes from './mensajeRoutes.js';
 import chatRoutes from './chatRoutes.js';
 import authRoutes from './authRoutes.js';
+import notificationRoutes from './notificacionesRoutes.js';
 
 const router = express.Router();
 
@@ -16,4 +17,5 @@ router.use('/calificacion', calificacionRoutes)
 router.use('/intercambio', intercambioRoutes)
 router.use('/mensaje', mensajeRoutes)
 router.use('/chat', chatRoutes)
+router.use('/notificaciones', notificationRoutes);
 export default router;

@@ -27,10 +27,12 @@ const Login: React.FC = () => {
       localStorage.setItem("token", res.token);
       localStorage.setItem("user", JSON.stringify(res.user));
       window.location.href = "/";
-    } catch (err: any) {
-      setError(err.message || "Error al iniciar sesión");
-    } finally {
-      setLoading(false);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message || "Error al iniciar sesión");
+      } else {
+        setError("Error desconocido");
+      }
     }
   };
 

@@ -1,91 +1,94 @@
-import React, { useState } from 'react';
-import './EstablecerNuevaPassword.css';
+import React, { useState, useEffect } from "react";
+import "./EstablecerNuevaPassword.css";
+import { resetPasswordRequest } from "../../api/auth.ts";
 
 const EstablecerNuevaPassword: React.FC = () => {
-  // Estados para las contraseñas, error y éxito
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [token, setToken] = useState<string | null>(null);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  // Manejador del formulario
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    const hash = window.location.hash;
+    const params = new URLSearchParams(hash.replace("#", "?"));
+    setToken(params.get("access_token"));
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
+    setError("");
+    setSuccess("");
 
-    // Validaciones de frontend
     if (!password || !confirmPassword) {
-      setError('Por favor, completa todos los campos.');
+      setError("Por favor, completa todos los campos.");
       return;
     }
-
     if (password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres.');
+      setError("La contraseña debe tener al menos 6 caracteres.");
       return;
     }
-
     if (password !== confirmPassword) {
-      setError('Las contraseñas no coinciden.');
+      setError("Las contraseñas no coinciden.");
       return;
     }
 
-    // Simulación de éxito (sin backend)
-    // Aquí se enviaría el token (de la URL) y la nueva contraseña al backend
-    console.log(`Nueva contraseña establecida: ${password}`);
-    
-    setSuccess('¡Tu contraseña ha sido actualizada con éxito!');
-    setPassword('');
-    setConfirmPassword('');
+    if (!token) {
+      setError("Token no válido o expirado.");
+      return;
+    }
+
+    try {
+      await resetPasswordRequest(token, password);
+      setSuccess("¡Tu contraseña ha sido actualizada con éxito!");
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError("Error al actualizar la contraseña.");
+      }
+    }
   };
 
   return (
     <div className="establecer-container">
       <div className="establecer-box">
         <h2>Establecer Nueva Contraseña</h2>
-        
-        {!success && (
-          <p>Ingresa tu nueva contraseña segura. Asegúrate de que coincidan.</p>
+
+        {success ? (
+          <>
+            <p className="success-message">{success}</p>
+            <a href="/login" className="establecer-link">
+              Ir al inicio de sesión
+            </a>
+          </>
+        ) : (
+          <>
+            <p>Ingresa tu nueva contraseña segura.</p>
+            <form onSubmit={handleSubmit}>
+              <div className="input-group">
+                <label>Nueva Contraseña</label>
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+              <div className="input-group">
+                <label>Confirmar Contraseña</label>
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+              </div>
+              {error && <p className="error-message">{error}</p>}
+              <button type="submit" className="establecer-button">
+                Actualizar Contraseña
+              </button>
+            </form>
+          </>
         )}
-
-        {success && <p className="success-message">{success}</p>}
-
-        {!success && (
-          <form onSubmit={handleSubmit}>
-            <div className="input-group">
-              <label htmlFor="password">Nueva Contraseña</label>
-              <input
-                type="password"
-                id="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="•••••••• (mín. 6 caracteres)"
-              />
-            </div>
-            <div className="input-group">
-              <label htmlFor="confirmPassword">Confirmar Nueva Contraseña</label>
-              <input
-                type="password"
-                id="confirmPassword"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="••••••••"
-              />
-            </div>
-
-            {error && <p className="error-message">{error}</p>}
-
-            <button type="submit" className="establecer-button">
-              Actualizar Contraseña
-            </button>
-          </form>
-        )}
-
-        <div className="establecer-footer">
-          {success && (
-             <a href="#/login">Ir a Inicia sesión</a>
-          )}
-        </div>
       </div>
     </div>
   );

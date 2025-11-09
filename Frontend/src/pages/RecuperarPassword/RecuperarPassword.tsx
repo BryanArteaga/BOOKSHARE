@@ -1,31 +1,42 @@
-import React, { useState } from 'react';
-import './RecuperarPassword.css';
-const RecuperarPassword: React.FC = () => {
-  const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+import React, { useEffect, useState } from "react";
+import "./RecuperarPassword.css";
+import { forgotPasswordRequest } from "../../api/auth.ts";
 
-  const handleSubmit = (e: React.FormEvent) => {
+const RecuperarPassword: React.FC = () => {
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    document.body.classList.add("recuperarPassw-page");
+    return () => document.body.classList.remove("recuperarPassw-page");
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
-    setSuccess('');
+    setError("");
+    setSuccess("");
 
     if (!email) {
-      setError('Por favor, ingresa tu correo electrónico.');
+      setError("Por favor, ingresa tu correo electrónico.");
       return;
     }
 
-    console.log(`Solicitando recuperación para: ${email}`);
-    
-    setSuccess('Si el correo está registrado, recibirás un enlace para recuperar tu contraseña.');
-    setEmail('');
+    try {
+      const res = await forgotPasswordRequest(email);
+      setSuccess(res.message);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Error al enviar el correo.";
+      setError(message);
+    }
   };
 
   return (
     <div className="recuperar-container">
       <div className="recuperar-box">
         <h2>¿Olvidaste tu Contraseña?</h2>
-        <p>No te preocupes. Ingresa tu email y te enviaremos un enlace para recuperarla.</p>
+        <p>Ingresa tu email y te enviaremos un enlace para recuperarla.</p>
 
         {success && <p className="success-message">{success}</p>}
 
@@ -38,7 +49,7 @@ const RecuperarPassword: React.FC = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="tu@email.com"
-              disabled={!!success} 
+              disabled={!!success}
             />
           </div>
 
@@ -50,7 +61,7 @@ const RecuperarPassword: React.FC = () => {
         </form>
 
         <div className="recuperar-footer">
-          <a href="#/login">Volver a Inicia sesión</a>
+          <a href="/login">Volver al inicio de sesión</a>
         </div>
       </div>
     </div>

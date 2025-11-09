@@ -4,7 +4,6 @@ export const register = async (req, res) => {
   const { email, password, nombre, apellido, universidad, carrera } = req.body;
 
   try {
-    // 1) Crear usuario en Auth
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
@@ -26,7 +25,6 @@ export const register = async (req, res) => {
       return res.status(500).json({ error: 'No se obtuvo user.id tras signUp' });
     }
     
-    // 2) Insertar perfil en tabla `usuario`
     const { data: inserted, error: insertError } = await supabase
       .from('usuario')
       .insert([{
@@ -37,7 +35,7 @@ export const register = async (req, res) => {
         carrera,
         fecha_registro: new Date()
       }])
-      .select(); // trae la fila insertada (array)
+      .select();
 
     if (insertError) {
       console.error('Error insertando en tabla usuario:', insertError);
@@ -46,7 +44,6 @@ export const register = async (req, res) => {
 
     console.log('Usuario insertado en tabla usuario:', inserted);
 
-    // 3) Responder
     return res.status(201).json({
       message: 'Usuario registrado exitosamente',
       user,
@@ -69,7 +66,7 @@ export const login = async (req, res) => {
 
     if (error) throw error;
 
-    const { user, session } = data; // ✅ extraemos session correctamente
+    const { user, session } = data;
 
     if (!session) {
       return res.status(401).json({ error: 'No se generó sesión, revisa el email o confirmación.' });
@@ -78,13 +75,91 @@ export const login = async (req, res) => {
     return res.status(200).json({
       message: 'Inicio de sesión exitoso',
       user,
-      token: session.access_token,       // ✅ ahora sí existe
+      token: session.access_token,
       refresh_token: session.refresh_token,
       expires_in: session.expires_in
     });
   } catch (error) {
     console.error('Error en login:', error.message);
     res.status(400).json({ error: error.message });
+  }
+};
+
+export const actualizarEmail = async (req, res) => {
+  const { nuevoEmail } = req.body;
+  const token = req.headers.authorization?.split(" ")[1];
+
+  try {
+    const { error: sessionError } = await supabase.auth.setSession({
+      access_token: token,
+      refresh_token: token,
+    });
+
+    if (sessionError) throw sessionError;
+
+    const { data, error } = await supabase.auth.updateUser({ email: nuevoEmail });
+
+    if (error) throw error;
+
+    res.status(200).json({
+      message: "Correo actualizado. Revisa tu bandeja para confirmar el cambio.",
+      data,
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+};
+
+
+export const cambiarPassword = async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: "http://localhost:5173/nueva-password",
+    });
+
+    if (error) {
+      console.error("Error al enviar correo:", error);
+      return res.status(400).json({ error: error.message });
+    }
+
+    return res.status(200).json({
+      message: "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.",
+    });
+  } catch (err) {
+    console.error("cambiarPassword error:", err);
+    return res.status(500).json({ error: "Error interno del servidor" });
+  }
+};
+
+export const nuevaPassword = async (req, res) => {
+  const { token, newPassword } = req.body;
+
+  try {
+    const { error: sessionError } = await supabase.auth.setSession({
+      access_token: token,
+      refresh_token: token,
+    });
+
+    if (sessionError) {
+      console.error("Error al establecer sesión:", sessionError);
+      return res.status(401).json({ error: "Token inválido o expirado" });
+    }
+
+    const { error: updateError } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+
+    if (updateError) {
+      console.error("Error al actualizar contraseña:", updateError);
+      return res.status(400).json({ error: updateError.message });
+    }
+
+    return res.status(200).json({ message: "Contraseña actualizada exitosamente" });
+  } catch (err) {
+    console.error("resetPassword error:", err);
+    return res.status(500).json({ error: "Error interno del servidor" });
   }
 };
 

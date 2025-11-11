@@ -1,0 +1,13 @@
+.book-grid-container {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 1.5rem 2rem;
+  }
+  
+  @media (max-width: 768px) {
+    .book-grid-container {
+      padding: 1rem;
+      overflow-y: visible;
+    }
+  }
+  

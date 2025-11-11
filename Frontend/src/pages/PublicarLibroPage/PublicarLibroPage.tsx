@@ -1,19 +1,20 @@
-import React, { useState, useEffect } from 'react';
-import './PublicarLibroPage.css';
+import React, { useState, useEffect } from "react";
+import "./PublicarLibroPage.css";
+import { createBook } from "../../api/books.ts";
 
-// Definimos el tipo de publicación
-type TipoPublicacion = 'prestamo' | 'intercambio';
+type EstadoLibro = "Nuevo" | "Usado" | "Deteriorado" | "Otro";
 
 const PublicarLibroPage: React.FC = () => {
-  // Estados para el formulario
-  const [titulo, setTitulo] = useState('');
-  const [autor, setAutor] = useState('');
-  const [materia, setMateria] = useState('');
-  const [tipo, setTipo] = useState<TipoPublicacion>('prestamo');
+  const [titulo, setTitulo] = useState("");
+  const [autor, setAutor] = useState("");
+  const [materia, setMateria] = useState("");
+  const [estado, setEstado] = useState<EstadoLibro>("Nuevo");
+  const [descripcion, setDescripcion] = useState("");
   const [imagen, setImagen] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  
-  const [message, setMessage] = useState('');
+
+  const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!imagen) {
@@ -23,43 +24,61 @@ const PublicarLibroPage: React.FC = () => {
 
     const objectUrl = URL.createObjectURL(imagen);
     setPreviewUrl(objectUrl);
-
     return () => URL.revokeObjectURL(objectUrl);
   }, [imagen]);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       setImagen(e.target.files[0]);
-      setMessage('');
+      setMessage("");
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage('');
+    setMessage("");
+    setLoading(true);
 
-    if (!titulo || !autor || !materia || !imagen) {
-      setMessage('Por favor, completa todos los campos y sube una imagen.');
+    if (!titulo || !autor || !materia || !descripcion || !imagen) {
+      setMessage("Por favor, completa todos los campos y sube una imagen.");
+      setLoading(false);
       return;
     }
 
-    // Simulación de envío (sin backend)
-    console.log('Publicando libro (simulado)...');
-    console.log('Título:', titulo);
-    console.log('Autor:', autor);
-    console.log('Materia:', materia);
-    console.log('Tipo:', tipo);
-    console.log('Imagen:', imagen.name);
+    try {
+      const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+      const userId = storedUser?.id || storedUser?.id_usuario;
+      if (!userId) throw new Error("Usuario no autenticado.");
 
-    setMessage('¡Libro publicado con éxito! (simulado)');
+      const formData = new FormData();
+      formData.append("titulo", titulo);
+      formData.append("autor", autor);
+      formData.append("materia", materia);
+      formData.append("estado", estado);
+      formData.append("descripcion", descripcion);
+      formData.append("disponible", "true");
+      formData.append("fecha_publicacion", new Date().toISOString());
+      formData.append("id_usuario", userId);
+      formData.append("foto", imagen);
 
-    // Limpiar formulario
-    setTitulo('');
-    setAutor('');
-    setMateria('');
-    setTipo('prestamo');
-    setImagen(null);
-    setPreviewUrl(null);
+      const data = await createBook(formData);
+      console.log("Libro publicado:", data);
+
+      setMessage("¡Libro publicado con éxito!");
+      setTitulo("");
+      setAutor("");
+      setMateria("");
+      setDescripcion("");
+      setEstado("Nuevo");
+      setImagen(null);
+      setPreviewUrl(null);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Error al publicar libro.";
+      setMessage(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -70,15 +89,17 @@ const PublicarLibroPage: React.FC = () => {
       </header>
 
       <div className="publicar-content-scroll">
-        
         <div className="form-card-publicar">
           <form onSubmit={handleSubmit}>
-            
             <h2>Portada del Libro</h2>
             <div className="form-group">
               <label htmlFor="imagen-upload" className="image-upload-label">
                 {previewUrl ? (
-                  <img src={previewUrl} alt="Vista previa" className="image-preview" />
+                  <img
+                    src={previewUrl}
+                    alt="Vista previa"
+                    className="image-preview"
+                  />
                 ) : (
                   <span>Haz clic para subir una foto</span>
                 )}
@@ -92,6 +113,7 @@ const PublicarLibroPage: React.FC = () => {
             </div>
 
             <h2>Detalles del Libro</h2>
+
             <div className="form-group">
               <label htmlFor="titulo">Título del Libro</label>
               <input
@@ -113,35 +135,58 @@ const PublicarLibroPage: React.FC = () => {
                 placeholder="Ej: James Stewart"
               />
             </div>
-            
+
             <div className="form-group">
-              <label htmlFor="materia">Materia (Tags)</label>
+              <label htmlFor="materia">Materia</label>
               <input
                 type="text"
                 id="materia"
                 value={materia}
                 onChange={(e) => setMateria(e.target.value)}
-                placeholder="Ej: Matemáticas, Cálculo, Usado"
+                placeholder="Ej: Matemáticas, Cálculo"
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="tipo">Tipo de Publicación</label>
-              <select 
-                id="tipo" 
-                value={tipo} 
-                onChange={(e) => setTipo(e.target.value as TipoPublicacion)}
+              <label htmlFor="estado">Estado del Libro</label>
+              <select
+                id="estado"
+                value={estado}
+                onChange={(e) => setEstado(e.target.value as EstadoLibro)}
               >
-                <option value="prestamo">Préstamo</option>
-                <option value="intercambio">Intercambio</option>
+                <option value="Nuevo">Nuevo</option>
+                <option value="Usado">Usado</option>
+                <option value="Deteriorado">Deteriorado</option>
+                <option value="Otro">Otro</option>
               </select>
             </div>
-            
-            {message && <p className={message.includes('éxito') ? 'success-message' : 'error-message'}>{message}</p>}
-            
+
+            <div className="form-group">
+              <label htmlFor="descripcion">Descripción</label>
+              <input
+                type="text"
+                id="descripcion"
+                value={descripcion}
+                onChange={(e) => setDescripcion(e.target.value)}
+                placeholder="Agrega una breve descripción del libro..."
+              />
+            </div>
+
+            {message && (
+              <p
+                className={
+                  message.includes("éxito")
+                    ? "success-message"
+                    : "error-message"
+                }
+              >
+                {message}
+              </p>
+            )}
+
             <div className="form-actions">
-              <button type="submit" className="save-btn">
-                Publicar Libro
+              <button type="submit" className="save-btn" disabled={loading}>
+                {loading ? "Publicando..." : "Publicar Libro"}
               </button>
             </div>
           </form>

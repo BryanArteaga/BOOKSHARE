@@ -1,12 +1,27 @@
 import supabase from '../config/db.js';
 import path from 'path';
 import { subirBookImage, eliminarBookImage } from '../service/storageService.js';
+import { libroSchema } from '../schemas/libroSchema.js';
 
 export const crearLibro = async (req, res) => {
   try {
-    const { titulo, autor, materia, estado, descripcion, disponible, fecha_publicacion, id_usuario } = req.body;
+    const { titulo, autor, materia, estado, descripcion, disponible, id_usuario } = req.body;
 
-    //Verificar si ya existe un libro con mismo título y autor del usuario
+    const { error } = libroSchema.validate({
+      titulo,
+      autor,
+      materia,
+      estado,
+      descripcion,
+      foto: req.file || null,
+      disponible: disponible !== undefined ? disponible === 'true' : true,
+      id_usuario,
+    });
+
+    if (error) {
+      return res.status(400).json({ error: error.details[0].message });
+    }
+
     const { data: existente, error: checkError } = await supabase
       .from('libro')
       .select('id_libro')
@@ -22,26 +37,40 @@ export const crearLibro = async (req, res) => {
       });
     }
 
-    //Subir la imagen al bucket si se envía un archivo
     let foto_url = null;
     if (req.file?.path) {
       const fileName = `${Date.now()}_${path.basename(req.file.originalname)}`;
       foto_url = await subirBookImage(req.file.path, fileName);
     }
-
-    //Insertar libro
-    const { data, error } = await supabase
+    const { data, error: insertError } = await supabase
       .from('libro')
-      .insert([{ titulo, autor, materia, estado, descripcion, foto_url, disponible, fecha_publicacion, id_usuario }])
+      .insert([
+        {
+          titulo,
+          autor,
+          materia,
+          estado,
+          descripcion,
+          foto_url,
+          disponible: disponible !== undefined ? disponible === 'true' : true,
+          fecha_publicacion: new Date(),
+          id_usuario,
+        },
+      ])
       .select();
 
-    if (error) throw error;
-    res.status(201).json(data[0]);
+    if (insertError) throw insertError;
+
+    res.status(201).json({
+      message: 'Libro creado correctamente',
+      libro: data[0],
+    });
   } catch (error) {
     console.error('Error al crear libro:', error.message);
     res.status(500).json({ error: error.message });
   }
 };
+
 
 export const obtenerLibro = async (req, res) => {
   try {
@@ -100,14 +129,11 @@ export const actualizarLibro = async (req, res) => {
 export const borrarLibro = async (req, res) => {
   const { id } = req.params;
   try {
-    // Obtener el libro para saber si tiene imagen
     const { data: libro } = await supabase.from('libro').select('foto_url').eq('id_libro', id).single();
 
-    // Eliminar el registro
     const { error } = await supabase.from('libro').delete().eq('id_libro', id);
     if (error) throw error;
 
-    // Eliminar imagen del storage si existe
     if (libro?.foto_url) {
       const fileName = path.basename(libro.foto_url);
       await eliminarBookImage(fileName);

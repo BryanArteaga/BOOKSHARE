@@ -20,7 +20,7 @@ const Sidebar: React.FC = () => {
       </div>
       <nav className="sidebar-nav">
         {/* Añadimos el componente de icono antes del texto */}
-        <NavLink to="/" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
+        <NavLink to="/home" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
           <FaHome /> 
           <span>Inicio</span>
         </NavLink>

@@ -1,11 +1,25 @@
 .my-book-card {
   background: #ffffff;
   border: 1px solid #e0e0e0;
+  width: 100%; 
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
+}
+
+.book-grid-container {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 1.5rem 2rem;
+}
+
+@media (max-width: 768px) {
+  .book-grid-container {
+    padding: 1rem;
+    overflow-y: visible;
+  }
 }
 
 .my-book-cover-container {
@@ -70,12 +84,11 @@
   font-weight: 500;
 }
 
-/* --- ESTILOS PARA LOS BOTONES DE EDITAR/ELIMINAR --- */
 .my-book-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr; /* Dos columnas iguales */
+  grid-template-columns: 1fr 1fr; 
   gap: 0.5rem;
-  margin-top: auto; /* Empuja los botones al fondo */
+  margin-top: 0.75rem;
 }
 
 .action-btn {

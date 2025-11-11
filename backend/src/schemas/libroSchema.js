@@ -23,8 +23,9 @@ export const libroSchema = Joi.object({
         .max(500)
         .required(),
 
-    foto_url: Joi.string()
-        .uri()
+    foto: Joi.alternatives()
+        .try(Joi.any(), 
+        Joi.string())
         .required(),
 
     disponible: Joi.boolean()

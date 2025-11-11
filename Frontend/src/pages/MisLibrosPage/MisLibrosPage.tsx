@@ -1,55 +1,123 @@
-import React from 'react';
-import MyBookCard from '../../components/MyBookCard/MyBookCard';
-import './MisLibrosPage.css';
+import React, { useEffect, useState } from "react";
+import MyBookCard from "../../components/MyBookCard/MyBookCard";
+import Modal from "../../components/Modal/modal";
+import { getMyBooks, deleteBook } from "../../api/books.ts";
+import "./MisLibrosPage.css";
 
-// --- DATOS DE SIMULACIÓN (Usamos los mismos de HomePage por ahora) ---
-// En el futuro, aquí harías una consulta por el ID del usuario
-const mockMyBooks = [
-  { id: 1, title: 'Cálculo', subtitle: 'Cálculo de una Variable', coverUrl: 'https://placehold.co/200x250/007bff/white?text=%20', tags: ['Matemáticas', 'Usado'] },
-  { id: 2, title: 'Física', subtitle: 'Física Universitaria Vol. 1', coverUrl: 'https://placehold.co/200x250/28a745/white?text=%20', tags: ['Física', 'Nuevo'] },
-  { id: 4, title: 'POO', subtitle: 'Programación Orientada a Objetos', coverUrl: 'https://placehold.co/200x250/ffc107/black?text=%20', tags: ['Computación', 'Préstamo'] },
-  { id: 9, title: 'Filosofía', subtitle: 'Introducción a la Filosofía', coverUrl: 'https://placehold.co/200x250/6610f2/white?text=%20', tags: ['Humanidades', 'Usado'] },
-  { id: 10, title: 'Cálculo', subtitle: 'Cálculo de una Variable', coverUrl: 'https://placehold.co/200x250/007bff/white?text=%20', tags: ['Matemáticas', 'Usado'] },
-  { id: 20, title: 'Física', subtitle: 'Física Universitaria Vol. 1', coverUrl: 'https://placehold.co/200x250/28a745/white?text=%20', tags: ['Física', 'Nuevo'] },
-  { id: 40, title: 'POO', subtitle: 'Programación Orientada a Objetos', coverUrl: 'https://placehold.co/200x250/ffc107/black?text=%20', tags: ['Computación', 'Préstamo'] },
-  { id: 90, title: 'Filosofía', subtitle: 'Introducción a la Filosofía', coverUrl: 'https://placehold.co/200x250/6610f2/white?text=%20', tags: ['Humanidades', 'Usado'] },
-];
-
-// --- FIN DE DATOS DE SIMULACIÓN ---
-
+interface Libro {
+  id_libro: string;
+  titulo: string;
+  autor: string;
+  materia: string;
+  estado: string;
+  foto_url?: string;
+}
 
 const MisLibrosPage: React.FC = () => {
+  const [books, setBooks] = useState<Libro[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [bookToDelete, setBookToDelete] = useState<Libro | null>(null);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (!storedUser) {
+      window.location.href = "/login";
+      return;
+    }
+
+    const parsed = JSON.parse(storedUser);
+    const userId = parsed?.id || parsed?.id_usuario;
+
+    if (userId) {
+      getMyBooks(userId)
+        .then((data) => setBooks(data))
+        .catch((err) => {
+          console.error(err);
+          if (
+            err.message?.includes("404") ||
+            err.message?.includes("No se encontraron libros")
+          ) {
+            setBooks([]);
+          } else {
+            setError("Error al cargar tus libros.");
+          }
+        })
+        .finally(() => setLoading(false));
+    }
+  }, []);
+
+  const handleDelete = async () => {
+    if (!bookToDelete) return;
+    try {
+      await deleteBook(bookToDelete.id_libro);
+      setBooks((prev) =>
+        prev.filter((book) => book.id_libro !== bookToDelete.id_libro)
+      );
+      setBookToDelete(null);
+      setShowSuccessModal(true);
+      setTimeout(() => setShowSuccessModal(false), 2000);
+    } catch (err) {
+      console.error(err);
+      alert("Error al eliminar el libro.");
+    }
+  };
+
+  if (loading) return <p className="no-books-message">Cargando tus libros...</p>;
+  if (error) return <p className="no-books-message">{error}</p>;
+
   return (
-    <main className="home-content"> 
-      
-      {/* --- HEADER FIJO --- */}
+    <main className="home-content">
       <header className="content-header">
         <h1>Mis Libros</h1>
       </header>
 
       <section className="book-grid-container">
-        
-        {mockMyBooks.length > 0 ? (
-          <div className="book-grid">
-            {mockMyBooks.map(book => (
+        <div className="book-grid">
+          {books.length > 0 ? (
+            books.map((book) => (
               <MyBookCard
-                key={book.id}
-                id={book.id}
-                title={book.title}
-                subtitle={book.subtitle} 
-                coverUrl={book.coverUrl}
-                tags={book.tags}
+                key={book.id_libro}
+                id={book.id_libro}
+                title={book.titulo}
+                subtitle={book.autor}
+                coverUrl={
+                  book.foto_url || "https://placehold.co/200x250?text=Sin+Portada"
+                }
+                tags={[book.materia, book.estado]}
+                onEdit={() =>
+                  (window.location.href = `/editar-libro/${book.id_libro}`)
+                }
+                onDelete={() => setBookToDelete(book)}
               />
-            ))}
-          </div>
-        ) : (
-          <p className="no-books-message">
-            Aún no has publicado ningún libro. ¡Anímate a publicar!
-          </p>
-        )}
-        
+            ))
+          ) : (
+            <p className="no-books-message">
+              Aún no has publicado ningún libro.
+            </p>
+          )}
+        </div>
       </section>
-      
+
+      {bookToDelete && (
+        <Modal
+          title="¿Eliminar libro?"
+          message={`¿Seguro que deseas eliminar "${bookToDelete.titulo}"?`}
+          onCancel={() => setBookToDelete(null)}
+          onConfirm={handleDelete}
+          confirmText="Sí, eliminar"
+          cancelText="Cancelar"
+        />
+      )}
+
+      {showSuccessModal && (
+        <Modal
+          title="Libro eliminado"
+          message="El libro se ha eliminado correctamente."
+          type="success"
+        />
+      )}
     </main>
   );
 };

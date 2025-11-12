@@ -1,123 +1,175 @@
-import React, { useState } from 'react';
-import './Registro.css'; 
+import React, { useState } from "react";
+import "./Registro.css";
+import { registerRequest } from "../../api/auth.ts";
 
 const Registro: React.FC = () => {
-  const [fullName, setFullName] = useState('');
-  const [cedula, setCedula] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
+  const [nombre, setNombre] = useState("");
+  const [apellido, setApellido] = useState("");
+  const [universidad, setUniversidad] = useState("");
+  const [carrera, setCarrera] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
+    setSuccess(false);
 
-    if (!fullName || !cedula || !email || !password || !confirmPassword) {
-      setError('Por favor, completa todos los campos.');
-      return;
-    }
-
-    if (cedula.length !== 10 || !/^\d+$/.test(cedula)) {
-      setError('La cédula debe ser un número de 10 dígitos.');
+    if (!nombre || !apellido || !email || !password || !confirmPassword) {
+      setError("Por favor, completa todos los campos obligatorios.");
       return;
     }
 
     if (password !== confirmPassword) {
-      setError('Las contraseñas no coinciden.');
+      setError("Las contraseñas no coinciden.");
       return;
     }
 
     if (password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres.');
+      setError("La contraseña debe tener al menos 6 caracteres.");
       return;
     }
 
-    // Como es sin backend, solo mostramos en consola
-    console.log('Registrando nuevo usuario (estudiante)...');
-    console.log(`Nombre: ${fullName}`);
-    console.log(`Cédula (id_usuario): ${cedula}`);
-    console.log(`Email: ${email}`);
-    
-    // Simulación de éxito
-    alert('¡Registro exitoso (simulado)! Revisa la consola.');
-    setFullName('');
-    setCedula('');
-    setEmail('');
-    setPassword('');
-    setConfirmPassword('');
+    try {
+      setLoading(true);
+
+      const res = await registerRequest({
+        email,
+        password,
+        nombre,
+        apellido,
+        universidad,
+        carrera,
+      });
+
+      console.log("Usuario registrado:", res);
+      setSuccess(true);
+      setError("");
+      setNombre("");
+      setApellido("");
+      setUniversidad("");
+      setCarrera("");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+
+      // Redirigir al login
+      setTimeout(() => {
+        window.location.href = "/login";
+      }, 1500);
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Error al registrar usuario.";
+      setError(message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="register-container">
       <div className="register-box">
-        <h2>Crear Cuenta de Estudiante</h2>
-        <p>Únete para intercambiar tus libros</p>
+        <h2>Crear cuenta</h2>
+        <p>Únete a BookShare y comienza a intercambiar libros 📚</p>
 
         <form onSubmit={handleSubmit}>
           <div className="input-group">
-            <label htmlFor="fullName">Nombre Completo</label>
+            <label>Nombre</label>
             <input
               type="text"
-              id="fullName"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="Tu nombre y apellido"
+              value={nombre}
+              onChange={(e) => setNombre(e.target.value)}
+              placeholder="Tu nombre"
+              required
             />
           </div>
 
           <div className="input-group">
-            <label htmlFor="cedula">Cédula (ID de Usuario)</label>
+            <label>Apellido</label>
             <input
               type="text"
-              id="cedula"
-              value={cedula}
-              onChange={(e) => setCedula(e.target.value)}
-              placeholder="1234567890"
-              maxLength={10}
+              value={apellido}
+              onChange={(e) => setApellido(e.target.value)}
+              placeholder="Tu apellido"
+              required
             />
           </div>
 
           <div className="input-group">
-            <label htmlFor="email">Email</label>
+            <label>Universidad</label>
+            <input
+              type="text"
+              value={universidad}
+              onChange={(e) => setUniversidad(e.target.value)}
+              placeholder="Ej. Universidad Laica Eloy Alfaro"
+            />
+          </div>
+
+          <div className="input-group">
+            <label>Carrera</label>
+            <input
+              type="text"
+              value={carrera}
+              onChange={(e) => setCarrera(e.target.value)}
+              placeholder="Ej. Ingeniería en Software"
+            />
+          </div>
+
+          <div className="input-group">
+            <label>Email</label>
             <input
               type="email"
-              id="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="tu@email.com"
+              required
+              autoComplete="email"
             />
           </div>
+
           <div className="input-group">
-            <label htmlFor="password">Contraseña</label>
+            <label>Contraseña</label>
             <input
               type="password"
-              id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="•••••••• (mín. 6 caracteres)"
+              placeholder="••••••••"
+              required
+              autoComplete="new-password"
             />
           </div>
+
           <div className="input-group">
-            <label htmlFor="confirmPassword">Confirmar Contraseña</label>
+            <label>Confirmar Contraseña</label>
             <input
               type="password"
-              id="confirmPassword"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
+              required
+              autoComplete="new-password"
             />
           </div>
 
           {error && <p className="error-message">{error}</p>}
+          {success && (
+            <p className="success-message">
+              Registro exitoso. Revisa tu correo electrónico para verificar tu
+              cuenta.
+            </p>
+          )}
 
-          <button type="submit" className="register-button">
-            Registrarse
+          <button type="submit" className="register-button" disabled={loading}>
+            {loading ? "Registrando..." : "Registrarse"}
           </button>
         </form>
 
         <div className="register-footer">
-          <a href="#/login">¿Ya tienes cuenta? Inicia sesión</a>
+          <a href="/login">¿Ya tienes cuenta? Inicia sesión</a>
         </div>
       </div>
     </div>

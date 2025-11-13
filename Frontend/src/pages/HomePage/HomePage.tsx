@@ -96,7 +96,6 @@ const HomePage: React.FC = () => {
 
   return (
     <main className="home-content">
-      {/* --- ESTE ES EL HEADER FIJO --- */}
       <header className="content-header">
         <h1>Libros Disponibles</h1>
         <div className="search-bar">
@@ -110,8 +109,6 @@ const HomePage: React.FC = () => {
           <button className="search-button">Buscar</button>
         </div>
       </header>
-
-      {/* --- ESTE ES EL CONTENEDOR DE LIBROS CON SCROLL --- */}
       <section className="book-grid-container">
         <div className="book-grid">
           {filteredBooks.map((book) => (

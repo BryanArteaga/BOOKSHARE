@@ -1,11 +1,8 @@
 import React, { useEffect, useState } from "react";
 import "./Login.css";
-import { loginRequest } from "../../api/auth.ts";
-
-type UserRole = "estudiante" | "admin";
+import { loginRequest } from "../../api/auth";
 
 const Login: React.FC = () => {
-  const [role, setRole] = useState<UserRole>("estudiante");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -29,10 +26,9 @@ const Login: React.FC = () => {
 
     try {
       const res = await loginRequest(email, password);
+
       if (!res.token || !res.user) {
-        setError(
-          "Tu cuenta aún no está verificada. Revisa tu correo electrónico."
-        );
+        setError("Tu cuenta aún no está verificada. Revisa tu correo electrónico.");
         setLoading(false);
         return;
       }
@@ -48,9 +44,7 @@ const Login: React.FC = () => {
           msg.includes("confirmation") ||
           msg.includes("verificado")
         ) {
-          setError(
-            "Tu cuenta aún no está verificada. Revisa tu correo electrónico."
-          );
+          setError("Tu cuenta aún no está verificada. Revisa tu correo electrónico.");
         } else {
           setError(err.message || "Error al iniciar sesión.");
         }
@@ -68,23 +62,6 @@ const Login: React.FC = () => {
         <h2>BOOKSHARE</h2>
         <p>Inicia sesión para continuar</p>
 
-        <div className="role-selector">
-          <button
-            className={`role-btn ${role === "estudiante" ? "active" : ""}`}
-            onClick={() => setRole("estudiante")}
-            type="button"
-          >
-            Estudiante
-          </button>
-          <button
-            className={`role-btn ${role === "admin" ? "active" : ""}`}
-            onClick={() => setRole("admin")}
-            type="button"
-          >
-            Admin
-          </button>
-        </div>
-
         <form onSubmit={handleSubmit}>
           <div className="input-group">
             <label>Email</label>
@@ -95,6 +72,7 @@ const Login: React.FC = () => {
               placeholder="tu@email.com"
             />
           </div>
+
           <div className="input-group">
             <label>Contraseña</label>
             <input

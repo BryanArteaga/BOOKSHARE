@@ -64,7 +64,8 @@ const MisLibrosPage: React.FC = () => {
     }
   };
 
-  if (loading) return <p className="no-books-message">Cargando tus libros...</p>;
+  if (loading)
+    return <p className="no-books-message">Cargando tus libros...</p>;
   if (error) return <p className="no-books-message">{error}</p>;
 
   return (
@@ -83,7 +84,8 @@ const MisLibrosPage: React.FC = () => {
                 title={book.titulo}
                 subtitle={book.autor}
                 coverUrl={
-                  book.foto_url || "https://placehold.co/200x250?text=Sin+Portada"
+                  book.foto_url ||
+                  "https://placehold.co/200x250?text=Sin+Portada"
                 }
                 tags={[book.materia, book.estado]}
                 onEdit={() =>

@@ -2,11 +2,14 @@
   background: #ffffff;
   border: 1px solid #e0e0e0;
   border-radius: 8px;
-  overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  transition: box-shadow 0.3s ease;
+  overflow: hidden;
+
+  width: 100%;
+  height: 360px;
   display: flex;
-  flex-direction: column; 
+  flex-direction: column;
+  flex-shrink: 0;
 }
 
 .book-card:hover {
@@ -14,82 +17,82 @@
 }
 
 .book-cover-container {
-  position: relative;
   width: 100%;
-  height: 200px; /* Altura de la portada ajustada para que el título quepa */
-  background-color: #f5f5f5; /* Color mientras carga la imagen */
-  display: flex;
-  align-items: center; /* Centrar el título verticalmente */
-  justify-content: center; /* Centrar el título horizontalmente */
-  overflow: hidden; /* Asegurar que nada se desborde */
+  height: 180px;
+  position: relative;
+  background: #f5f5f5;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
 .book-cover {
   width: 100%;
   height: 100%;
-  object-fit: cover; /* Asegura que la imagen cubra el espacio */
-  filter: brightness(0.7); /* Oscurece la imagen para que el texto resalte */
+  object-fit: cover;
+  filter: brightness(0.7);
 }
 
-.book-title-overlay { /* Título que va sobre la imagen */
+.book-title-overlay {
   position: absolute;
-  color: rgb(255, 255, 255);
-  font-size: 1.5rem; /* Tamaño de fuente más grande para el título */
+  width: 90%;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  font-size: 1.4rem;
   font-weight: bold;
-  text-align: center;
-  padding: 0.5rem;
-  word-break: break-word; /* Rompe palabras largas */
   line-height: 1.2;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
 
 .book-info {
-  padding: 0.75rem 1rem 1rem; /* Padding ajustado */
-  flex-grow: 1; /* Para que ocupe el espacio restante y empuje el botón hacia abajo */
+  padding: 0.75rem 1rem;
+  overflow: hidden;
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
 
-.book-subtitle { /* Este es el título que irá debajo de la imagen (el "Cálculo de una Variable") */
-  font-size: 0.95rem; /* Más pequeño para subtítulo */
+.book-subtitle {
+  font-size: 0.95rem;
   font-weight: 500;
   color: #333;
-  margin: 0 0 0.75rem 0;
+  margin-bottom: 0.75rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .book-tags {
-  margin-bottom: 0.75rem; /* Margen ajustado */
+  flex-shrink: 0;
+  margin-bottom: 0.75rem;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem; /* Espacio entre tags ajustado */
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  overflow: hidden;
 }
 
 .book-tag {
   background-color: #eef5ff;
   color: #0056b3;
-  padding: 0.2rem 0.5rem; /* Padding de tags ajustado */
+  padding: 0.2rem 0.5rem;
   border-radius: 4px;
-  font-size: 0.7rem; /* Tamaño de fuente de tags ajustado */
+  font-size: 0.7rem;
   font-weight: 500;
 }
 
 .view-book-btn {
-  display: block;
-  width: 100%;
+  margin-top: auto;
+  width: 70%;
+  align-self: center; 
   background-color: #007bff;
-  color: rgb(255, 255, 255);
+  color: white;
   text-align: center;
   padding: 0.6rem;
   border-radius: 6px;
   text-decoration: none;
   font-weight: 600;
-  transition: background-color 0.3s;
-  margin-top: auto;
-}
-
-.view-book-btn:hover {
-  background-color: #0056b3;
+  flex-shrink: 0;
 }

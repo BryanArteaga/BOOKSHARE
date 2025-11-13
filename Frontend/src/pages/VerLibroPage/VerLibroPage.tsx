@@ -55,7 +55,7 @@ const VerLibroPage: React.FC = () => {
       <div className="ver-libro-container not-found">
         <h2>Libro no encontrado</h2>
         <p>{error || "No pudimos encontrar el libro que estás buscando."}</p>
-        <Link to="/" className="chat-btn">
+        <Link to="/home" className="chat-btn">
           Volver al inicio
         </Link>
       </div>

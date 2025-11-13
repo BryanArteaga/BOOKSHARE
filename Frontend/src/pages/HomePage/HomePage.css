@@ -102,7 +102,7 @@ body, #root, .App {
 
   .home-content {
     height: auto; 
-    overflow: visible; 
+    overflow: visible;
   }
 
   .content-header {
@@ -124,10 +124,11 @@ body, #root, .App {
     width: 100%;
   }
 
-  .book-grid-container {
-    overflow-y: visible;
-    padding: 1.5rem;
-  }
+.book-grid-container {
+  padding: 1.5rem 1rem;
+}
+
+
 }
 
 @media (max-width: 768px) {

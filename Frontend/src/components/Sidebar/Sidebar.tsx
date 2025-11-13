@@ -7,8 +7,7 @@ import {
   FaUser, 
   FaBook, 
   FaPlusSquare, 
-  FaComments, 
-  FaSignOutAlt 
+  FaComments
 } from 'react-icons/fa';
 
 const Sidebar: React.FC = () => {
@@ -39,12 +38,6 @@ const Sidebar: React.FC = () => {
           <span>Chat</span>
         </NavLink>
       </nav>
-      <div className="sidebar-footer">
-        <NavLink to="/login" className="logout-button">
-          <FaSignOutAlt />
-          <span>Cerrar Sesión</span>
-        </NavLink>
-      </div>
     </aside>
   );
 };

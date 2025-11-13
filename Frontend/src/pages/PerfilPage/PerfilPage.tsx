@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import "./PerfilPage.css";
+import logoutIcon from "../../assets/cerrar-sesion.png";
 import { getUserProfile, updateUserProfile } from "../../api/user.ts";
 
 interface Usuario {
@@ -80,7 +81,7 @@ const PerfilPage: React.FC = () => {
         universidad: user?.universidad,
         carrera: user?.carrera,
       });
-      
+
       setUser(updated.usuario || null);
       setProfileMessage("Perfil actualizado correctamente.");
     } catch (err: unknown) {
@@ -137,8 +138,22 @@ const PerfilPage: React.FC = () => {
   return (
     <div className="perfil-page-container">
       <header className="perfil-header">
-        <h1>Mi Perfil</h1>
-        <p>Actualiza tu información personal y contraseña.</p>
+        <div className="perfil-header-text">
+          <h1>Mi Perfil</h1>
+          <p>Actualiza tu información personal y contraseña.</p>
+        </div>
+
+        <button
+          className="logout-btn"
+          onClick={() => {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            window.location.href = "/login";
+          }}
+        >
+          <img src={logoutIcon} alt="Cerrar sesión" className="logout-icon" />
+          Cerrar sesión
+        </button>
       </header>
 
       <div className="perfil-content-scroll">

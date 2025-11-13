@@ -6,28 +6,34 @@
   background-color: #f8f9fa;
 }
 
-body.perfil-page {
-  overflow: hidden;
-}
 
-/* 1. HEADER (FIJO) */
 .perfil-header {
-  padding: 1.5rem; /* Menos padding en móvil */
-  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem;
   border-bottom: 1px solid #e0e0e0;
   background-color: #f8f9fa;
 }
 
-.perfil-header h1 {
+.perfil-header-text {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.perfil-header-text h1 {
   margin: 0;
-  font-size: 1.7rem; /* Título más pequeño en móvil */
+  font-size: 1.7rem;
   color: #333;
 }
-.perfil-header p {
+
+.perfil-header-text p {
   margin: 0.25rem 0 0 0;
-  font-size: 0.9rem; /* Subtítulo más pequeño en móvil */
+  font-size: 0.9rem;
   color: #666;
 }
+
 
 .perfil-content-scroll {
   flex-grow: 1;
@@ -43,6 +49,36 @@ body.perfil-page {
   max-width: 700px;
   margin: 0 auto;
 }
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  background-color: #fdeeee;
+  color: #d93025;
+  border: 1px solid #fbcac6;
+  padding: 0.55rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.logout-btn:hover {
+  background-color: #d93025;
+  color: white;
+}
+
+/* Imagen dentro del botón */
+.logout-icon {
+  width: 20px;      /* ajusta tamaño */
+  height: 20px;
+  object-fit: contain;
+  display: block;
+}
+
+
 
 .form-card {
   background: #ffffff;

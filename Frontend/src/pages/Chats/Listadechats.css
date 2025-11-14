@@ -1,0 +1,61 @@
+.chatlist-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #f4f4f4;
+}
+
+.chatlist-header {
+  padding: 15px;
+  background: #2563eb;
+  color: white;
+  text-align: center;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.chatlist-content {
+  padding: 10px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.chatlist-item {
+  background: white;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: 0.2s;
+  border: 1px solid #ddd;
+}
+
+.chatlist-item:hover {
+  background: #eaf0ff;
+}
+
+.chatlist-text h3 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.chatlist-text p {
+  font-size: 14px;
+  color: #666;
+  margin: 4px 0 0;
+}
+
+.chatlist-time {
+  font-size: 12px;
+  color: #777;
+  align-self: center;
+}
+
+.loading,
+.empty {
+  padding: 20px;
+  text-align: center;
+  color: #555;
+}

@@ -1,0 +1,137 @@
+.comentarios-section {
+  padding: 15px;
+  background: #f9f9f9;
+  border-radius: 10px;
+  margin-top: 20px;
+}
+
+.comentarios-title {
+  font-size: 20px;
+  margin-bottom: 15px;
+}
+
+.comentarios-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.comentario-item {
+  background: #fff;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #ddd;
+}
+
+.comentario-autor {
+  margin: 0;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.comentario-texto {
+  margin: 6px 0;
+  color: #444;
+}
+
+.comentario-fecha {
+  font-size: 12px;
+  color: #777;
+}
+
+/* Likes / Dislikes */
+.comentario-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.btn-like,
+.btn-dislike {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #eee;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.btn-like.active {
+  background: #60a5fa;
+  color: white;
+}
+
+.btn-dislike.active {
+  background: #f87171;
+  color: white;
+}
+
+/* Edit / Delete */
+.btn-edit {
+  background: #facc15;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-delete {
+  background: #ef4444;
+  padding: 6px 10px;
+  border: none;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.comentario-editar-textarea {
+  width: 100%;
+  height: 70px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #bbb;
+  resize: none;
+}
+
+.comentario-editar-botones {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.btn-save {
+  background: #22c55e;
+  border: none;
+  padding: 6px 12px;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn-cancel {
+  background: #aaa;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.comentario-form textarea {
+  width: 100%;
+  height: 70px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  resize: none;
+}
+
+.comentario-form button {
+  margin-top: 10px;
+  padding: 8px 18px;
+  border: none;
+  background: #2563eb;
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+}

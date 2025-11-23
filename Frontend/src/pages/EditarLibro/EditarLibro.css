@@ -1,0 +1,106 @@
+.editar-page-container {
+  width: 100%;
+  min-height: 100vh;
+  background: #f4f4f4;
+  padding: 20px;
+}
+
+.editar-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.editar-header h1 {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.editar-content-scroll {
+  display: flex;
+  justify-content: center;
+}
+
+.form-card-editar {
+  width: 100%;
+  max-width: 600px;
+  background: white;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 0 10px #0003;
+}
+
+.image-upload-label {
+  width: 100%;
+  height: 260px;
+  background: #ddd;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-bottom: 15px;
+}
+
+.image-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+input[type="file"] {
+  display: none;
+}
+
+label {
+  font-weight: bold;
+  margin-top: 15px;
+  display: block;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+  margin-top: 5px;
+}
+
+input:disabled {
+  background: #e6e6e6;
+  cursor: not-allowed;
+}
+
+.success-message {
+  color: green;
+  margin-top: 10px;
+}
+
+.error-message {
+  color: red;
+  margin-top: 10px;
+}
+
+.save-btn {
+  width: 100%;
+  padding: 12px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  margin-top: 20px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.save-btn:hover {
+  background: #1e40af;
+}
+
+.save-btn:disabled {
+  background: #7ca0f0;
+  cursor: wait;
+}

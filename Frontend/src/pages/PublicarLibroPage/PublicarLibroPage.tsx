@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./PublicarLibroPage.css";
 import { createBook } from "../../api/books.ts";
+import PantallaDeCarga from "../../components/PantallaCarga/PantallaDeCarga.tsx";
 
 type EstadoLibro = "Nuevo" | "Usado" | "Deteriorado";
 
@@ -83,6 +84,7 @@ const PublicarLibroPage: React.FC = () => {
 
   return (
     <div className="publicar-page-container">
+      {loading && <PantallaDeCarga />}
       <header className="publicar-header">
         <h1>Publicar un Libro</h1>
         <p>Completa los detalles de tu libro para intercambio o préstamo.</p>

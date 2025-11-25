@@ -10,7 +10,7 @@ export interface Usuario {
 }
 
 
-export async function getUserProfile(id: string) {
+export async function getUserProfile(id: string) {  
   return apiFetch(`/usuarios/${id}`, {
     method: "GET",
   });

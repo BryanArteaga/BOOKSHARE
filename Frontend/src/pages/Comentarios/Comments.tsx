@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import ComentarioList from "./ListaComments";
-import ComentarioForm from "./Formcomments"
+import ComentarioForm from "./Formcomments";
 import { getComentariosLibro } from "../../api/Comments";
 
 interface Props {
@@ -10,18 +10,18 @@ interface Props {
 const ComentariosSection: React.FC<Props> = ({ idLibro }) => {
   const [comentarios, setComentarios] = useState([]);
 
-  const cargar = async () => {
+  const cargar = React.useCallback(async () => {
     try {
       const data = await getComentariosLibro(idLibro);
       setComentarios(data);
     } catch (error) {
       console.error("Error al cargar comentarios:", error);
     }
-  };
+  }, [idLibro]);
 
   useEffect(() => {
     cargar();
-  }, [idLibro]);
+  }, [cargar]);
 
   return (
     <div className="comentarios-section">

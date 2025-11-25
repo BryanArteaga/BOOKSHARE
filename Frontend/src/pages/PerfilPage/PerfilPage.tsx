@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import "./PerfilPage.css";
 import logoutIcon from "../../assets/cerrar-sesion.png";
 import { getUserProfile, updateUserProfile } from "../../api/user.ts";
+import PantallaDeCarga from "../../components/PantallaCarga/PantallaDeCarga.tsx";
 
 interface Usuario {
   id_usuario?: string;
@@ -34,36 +35,20 @@ const PerfilPage: React.FC = () => {
       return;
     }
     const parsed = JSON.parse(storedUser);
-    const userId = parsed?.id || parsed?.id_usuario;
+    const userId = parsed?.id_usuario || parsed?.id;
+    console.log("userId enviado al API:", userId);
 
     if (userId) {
       getUserProfile(userId)
         .then((data) => setUser(data))
-        .catch((err) => console.error(err))
-        .finally(() => setLoading(false));
-    }
-  }, []);
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (!storedUser) {
-      window.location.href = "/login";
-      return;
-    }
-
-    const parsed = JSON.parse(storedUser);
-    const userId = parsed?.id || parsed?.id_usuario;
-
-    if (userId) {
-      getUserProfile(userId)
-        .then((data) => {
-          setUser({
-            ...data,
-            email: parsed.email,
-          });
+        .catch((err) => {
+          console.error(err);
+          setProfileMessage("No se pudo cargar el perfil.");
         })
-        .catch((err) => console.error(err))
         .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+      setProfileMessage("ID de usuario inválido.");
     }
   }, []);
 
@@ -137,6 +122,7 @@ const PerfilPage: React.FC = () => {
 
   return (
     <div className="perfil-page-container">
+      {loading && <PantallaDeCarga />}
       <header className="perfil-header">
         <div className="perfil-header-text">
           <h1>Mi Perfil</h1>

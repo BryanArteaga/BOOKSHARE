@@ -1,19 +1,14 @@
 import { initializeApp } from "firebase/app";
-import {
-  getMessaging,
-  getToken,
-  onMessage,
-  type MessagePayload,
-} from "firebase/messaging";
+import { getMessaging, getToken, onMessage, type MessagePayload, } from "firebase/messaging";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyC7nwSAcifGLq8_yM9JWieEvmtnV-INHik",
-  authDomain: "bookshare-4b131.firebaseapp.com",
-  projectId: "bookshare-4b131",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: "bookshare-4b131.firebasestorage.app",
-  messagingSenderId: "348456690576",
-  appId: "1:348456690576:web:9879207f289664dd4b0915",
-  measurementId: "G-TZ06CFFDH9",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 const app = initializeApp(firebaseConfig);

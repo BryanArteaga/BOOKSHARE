@@ -20,9 +20,17 @@ const Modal: React.FC<ModalProps> = ({
   cancelText = "Cancelar",
   type = "default"
 }) => {
+  const handleOverlayClick = () => {
+    if (onCancel)onCancel();
+  };
+
+  const stopPropagation = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
+
   return (
-    <div className="modal-overlay">
-      <div className={`modal ${type}`}>
+    <div className="modal-overlay" onClick={handleOverlayClick}>
+      <div className={`modal ${type}` } onClick={stopPropagation}>
         <h2>{title}</h2>
         <p>{message}</p>
 

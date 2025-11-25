@@ -1,43 +1,78 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import './Sidebar.css';
-
-import { 
-  FaHome, 
-  FaUser, 
-  FaBook, 
-  FaPlusSquare, 
-  FaComments
-} from 'react-icons/fa';
+import { FaHome, FaUser, FaBook, FaPlusSquare, FaComments } from 'react-icons/fa';
+import { useUnsavedChangesStore } from '../../store/useUnsavedChangesStore';
+import Modal from '../Modal/modal';
 
 const Sidebar: React.FC = () => {
+  const navigate = useNavigate();
+
+  const hasChanges = useUnsavedChangesStore((s) => s.hasChanges);
+  const setPendingNavigation = useUnsavedChangesStore((s) => s.setPendingNavigation);
+  const resetStore = useUnsavedChangesStore((s) => s.reset);
+
+  const [showBlockModal, setShowBlockModal] = React.useState(false);
+
+  const handleClick = (path: string) => {
+    if (!hasChanges) {
+      resetStore();
+      navigate(path, { replace: true });
+      return;
+    }
+
+    setPendingNavigation(path);
+    setShowBlockModal(true);
+  };
+
+  const confirmLeave = () => {
+    const path = useUnsavedChangesStore.getState().pendingNavigation;
+    resetStore();
+    setShowBlockModal(false);
+    navigate(path || "/home", { replace: true });
+  };
+
+  const cancelLeave = () => {
+    useUnsavedChangesStore.setState({ pendingNavigation: null });
+    setShowBlockModal(false);
+  };
+
   return (
     <aside className="sidebar-container">
-      <div className="sidebar-logo">
-        BookShare
-      </div>
+      <div className="sidebar-logo">BookShare</div>
+
       <nav className="sidebar-nav">
-        <NavLink to="/home" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
-          <FaHome /> 
-          <span>Inicio</span>
-        </NavLink>
-        <NavLink to="/perfil" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
-          <FaUser />
-          <span>Perfil</span>
-        </NavLink>
-        <NavLink to="/mis-libros" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
-          <FaBook />
-          <span>Mis Libros</span>
-        </NavLink>
-        <NavLink to="/publicar" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
-          <FaPlusSquare />
-          <span>Publicar Libro</span>
-        </NavLink>
-        <NavLink to="/chat" className={({isActive}) => isActive ? 'nav-link active' : 'nav-link'}>
-          <FaComments />
-          <span>Chat</span>
-        </NavLink>
+        <div className="nav-link" onClick={() => handleClick("/home")}>
+          <FaHome /><span>Inicio</span>
+        </div>
+
+        <div className="nav-link" onClick={() => handleClick("/perfil")}>
+          <FaUser /><span>Perfil</span>
+        </div>
+
+        <div className="nav-link" onClick={() => handleClick("/mis-libros")}>
+          <FaBook /><span>Mis Libros</span>
+        </div>
+
+        <div className="nav-link" onClick={() => handleClick("/publicar")}>
+          <FaPlusSquare /><span>Publicar Libro</span>
+        </div>
+
+        <div className="nav-link" onClick={() => handleClick("/chat")}>
+          <FaComments /><span>Chat</span>
+        </div>
       </nav>
+
+      {showBlockModal && (
+        <Modal
+          title="Cambios sin guardar"
+          message="Has realizado cambios. ¿Deseas salir sin guardar?"
+          confirmText="Descartar"
+          cancelText="Cancelar"
+          onConfirm={confirmLeave}
+          onCancel={cancelLeave}
+        />
+      )}
     </aside>
   );
 };

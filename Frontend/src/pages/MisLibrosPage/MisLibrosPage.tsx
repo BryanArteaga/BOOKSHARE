@@ -2,7 +2,9 @@ import React, { useEffect, useState } from "react";
 import MyBookCard from "../../components/MyBookCard/MyBookCard";
 import Modal from "../../components/Modal/modal";
 import { getMyBooks, deleteBook } from "../../api/books.ts";
+import { useNavigate } from "react-router-dom";
 import "./MisLibrosPage.css";
+import PantallaDeCarga from "../../components/PantallaCarga/PantallaDeCarga.tsx";
 
 interface Libro {
   id_libro: string;
@@ -19,6 +21,7 @@ const MisLibrosPage: React.FC = () => {
   const [error, setError] = useState("");
   const [bookToDelete, setBookToDelete] = useState<Libro | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -70,6 +73,7 @@ const MisLibrosPage: React.FC = () => {
 
   return (
     <main className="home-content">
+      {loading && <PantallaDeCarga />}
       <header className="content-header">
         <h1>Mis Libros</h1>
       </header>
@@ -88,9 +92,7 @@ const MisLibrosPage: React.FC = () => {
                   "https://placehold.co/200x250?text=Sin+Portada"
                 }
                 tags={[book.materia, book.estado]}
-                onEdit={() =>
-                  (window.location.href = `/editar-libro/${book.id_libro}`)
-                }
+                onEdit={() => navigate(`/editar-libro/${book.id_libro}`)}
                 onDelete={() => setBookToDelete(book)}
               />
             ))

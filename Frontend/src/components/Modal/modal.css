@@ -42,7 +42,7 @@
 }
 
 .cancel-btn {
-  background-color: #ccc;
+  background-color: #aca7a7;
 }
 
 .confirm-btn {
@@ -51,18 +51,18 @@
 }
 
 .modal h2 {
-  color: #222;    /* título oscuro */
+  color: #222;
   margin-bottom: 0.5rem;
 }
 
 .modal p {
-  color: #444;    /* texto gris oscuro */
+  color: #444;
   font-size: 0.95rem;
   margin-top: 0.5rem;
 }
 
 .modal.success h2 {
-  color: #1e7e34;   /* verde más fuerte */
+  color: #1e7e34;
 }
 
 .modal.success p {

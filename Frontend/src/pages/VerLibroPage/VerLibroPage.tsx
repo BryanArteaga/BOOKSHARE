@@ -2,7 +2,9 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import StarRating from "../../components/StarRating/StarRating";
 import { getBookById } from "../../api/books";
+import { getUserProfile } from "../../api/user";
 import "./VerLibroPage.css";
+import PantallaDeCarga from "../../components/PantallaCarga/PantallaDeCarga";
 
 interface Libro {
   id_libro: string;
@@ -15,37 +17,55 @@ interface Libro {
   disponible: boolean;
   fecha_publicacion: string;
   id_usuario: string;
-  usuario_nombre?: string; // lo puedes incluir si el backend lo devuelve
+}
+
+interface Usuario {
+  nombre?: string;
+  apellido?: string;
+  universidad?: string;
+  carrera?: string;
 }
 
 const VerLibroPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [libro, setLibro] = useState<Libro | null>(null);
+  const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchBook = async () => {
+    const fetchData = async () => {
       try {
         if (!id) return;
+
         const data = await getBookById(id);
         setLibro(data);
+        console.log("LIBRO:", data);
+        
+        if (!data.id_usuario) {
+          console.error("Libro sin id_usuario");
+          return;
+        }
+        const userData = await getUserProfile(data.id_usuario);
+        setUsuario(userData);
+
       } catch (err: unknown) {
         const message =
-        err instanceof Error ? err.message : "Error al obtener el libro.";
+          err instanceof Error ? err.message : "Error al obtener el libro.";
         setError(message);
       } finally {
         setLoading(false);
       }
     };
 
-    fetchBook();
+    fetchData();
   }, [id]);
+  
 
   if (loading) {
     return (
       <div className="ver-libro-container">
-        <p>Cargando libro...</p>
+        <PantallaDeCarga />
       </div>
     );
   }
@@ -64,6 +84,7 @@ const VerLibroPage: React.FC = () => {
 
   return (
     <div className="ver-libro-layout">
+
       <div className="libro-cover-wrapper">
         <img
           src={libro.foto_url}
@@ -81,9 +102,26 @@ const VerLibroPage: React.FC = () => {
         </span>
 
         <div className="libro-publisher-info">
-          <span>Publicado por:</span>
-          <strong>{libro.usuario_nombre || "Usuario desconocido"}</strong>
-          <StarRating rating={4.5} />
+
+          <h3>Publicado por</h3>
+
+          <div className="publisher-card">
+            <img
+              className="publisher-avatar"
+            />
+
+            <div>
+              <strong>
+                {usuario?.nombre} {usuario?.apellido}
+              </strong>
+
+              <p className="publisher-details">
+                {usuario?.carrera} • {usuario?.universidad}
+              </p>
+
+              <StarRating rating={4.2} />
+            </div>
+          </div>
         </div>
 
         <div className="libro-tags-section">
@@ -102,12 +140,10 @@ const VerLibroPage: React.FC = () => {
           <p>{libro.descripcion}</p>
         </div>
 
-        <Link
-          to={`/chat/${libro.id_usuario}`}
-          className="chat-btn"
-        >
-          Iniciar Chat para Negociar
-        </Link>
+        <button className="chat-btn">
+          Solicitar intercambio
+        </button>
+
       </div>
     </div>
   );

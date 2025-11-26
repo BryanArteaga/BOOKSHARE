@@ -1,26 +1,46 @@
-import supabase from '../config/db.js';
+import { createClient } from '@supabase/supabase-js';
 
-//Obtener perfil del usuario autenticado
 export const obtenerUsuarioId = async (req, res) => {
+  const supabase = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_SERVICE_ROLE_KEY
+  );
   const { id } = req.params;
 
+  if (!id) return res.status(400).json({ error: 'ID de usuario requerido.' });
+
   try {
-    const { data, error } = await supabase
+    // 1. Buscar datos de usuario
+    const { data: usuario, error: errorUsuario } = await supabase
       .from('usuario')
       .select('*')
-      .eq('id_usuario', id)
-      .single();
+      .eq('id_usuario', id.trim())
+      .maybeSingle();
 
-    if (error) throw error;
+    if (errorUsuario) throw errorUsuario;
 
-    res.status(200).json(data);
+    if (!usuario) return res.status(404).json({ error: 'Usuario no encontrado.' });
+
+    // 2. Buscar datos de Auth (correo)
+    const { data: { user }, error: errorAuth } = await supabase.auth.admin.getUserById(id.trim());
+
+    if (errorAuth) throw errorAuth;
+
+    // Retornar ambos
+    const result = {
+      ...usuario,
+      email: user?.email || ''
+    };
+
+    res.status(200).json(result);
+
   } catch (error) {
-    res.status(404).json({ error: error.message || 'Usuario no encontrado o no autorizado' });
+    res.status(500).json({ error: error.message || 'Error al obtener usuario' });
   }
 };
 
-//Actualizar perfil
 export const actualizarUsuario = async (req, res) => {
+  const supabase = req.supabase;
   const { id } = req.params;
   const { nombre, apellido, universidad, carrera } = req.body;
 
@@ -43,8 +63,8 @@ export const actualizarUsuario = async (req, res) => {
   }
 };
 
-// ❌ Eliminar perfil (opcional)
 export const eliminarUsuario = async (req, res) => {
+  const supabase = req.supabase;
   const { id } = req.params;
 
   try {
@@ -61,8 +81,8 @@ export const eliminarUsuario = async (req, res) => {
   }
 };
 
-//endpoint para guardar token FCM
 export const guardarTokenFCM = async (req, res) => {
+  const supabase = req.supabase;
   const { id } = req.params;
   const { token } = req.body;
 

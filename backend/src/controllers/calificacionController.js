@@ -1,6 +1,6 @@
-import supabase from '../config/db.js';
 
 export const crearCalificacion = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { puntaje, comentario, fecha, id_intercambio, id_usuario_calificado, id_usuario_calificador } = req.body
     const { data, error } = await supabase
@@ -15,6 +15,7 @@ export const crearCalificacion = async (req, res) => {
 }
 
 export const obtenerCalificacion = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { data, error } = await supabase.from('calificacion').select('*')
     if (error) throw error
@@ -25,6 +26,7 @@ export const obtenerCalificacion = async (req, res) => {
 }
 
 export const obtenerCalificacionPorId = async (req, res) => {
+  const supabase = req.supabase;
   const { id } = req.params
   try {
     const { data, error } = await supabase.from('calificacion').select('*').eq('id_calificacion', id).single()
@@ -36,6 +38,7 @@ export const obtenerCalificacionPorId = async (req, res) => {
 }
 
 export const actualizarCalificacion = async (req, res) => {
+  const supabase = req.supabase;
   const { id } = req.params
   try {
     const { data, error } = await supabase.from('calificacion').update(req.body).eq('id_calificacion', id).select()
@@ -47,6 +50,7 @@ export const actualizarCalificacion = async (req, res) => {
 }
 
 export const borrarCalificacion = async (req, res) => {
+  const supabase = req.supabase;
   const { id } = req.params
   try {
     const { error } = await supabase.from('calificacion').delete().eq('id_calificacion', id)

@@ -26,7 +26,7 @@ export const libroSchema = Joi.object({
     foto: Joi.alternatives()
         .try(Joi.any(), 
         Joi.string())
-        .required(),
+        .optional(),
 
     disponible: Joi.boolean()
         .default(true),

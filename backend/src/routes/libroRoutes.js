@@ -11,9 +11,9 @@ import { upload } from '../middlewares/uploadMiddleware.js';
 
 const router = express.Router()
 
-router.get('/', obtenerLibro)
+router.get('/', verifySupabaseToken, obtenerLibro)
 router.post('/', verifySupabaseToken, upload.single('foto'), crearLibro)
-router.get('/:id', obtenerLibroPorId)
+router.get('/:id', verifySupabaseToken, obtenerLibroPorId)
 router.put('/:id', verifySupabaseToken, upload.single('foto'), actualizarLibro)
 router.delete('/:id', verifySupabaseToken, borrarLibro)
 

@@ -14,5 +14,8 @@ export const intercambioSchema = Joi.object({
     comentario_final: Joi.string()
         .min(2)
         .max(500)
-        .optional()
+        .optional(),
+    estado: Joi.string()
+    .valid("pendiente", "aceptada", "rechazada", "completada")
+    .default("pendiente"),
 });

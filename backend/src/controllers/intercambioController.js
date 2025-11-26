@@ -1,20 +1,18 @@
-import supabase from '../config/db.js';
 
-// Crear una nueva solicitud de intercambio
 export const crearIntercambio = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { id_usuario_solicitante, id_usuario_duenio, id_libro, comentario_final } = req.body;
 
     const { data, error } = await supabase
       .from('intercambio')
-      .insert([
-        {
-          id_usuario_solicitante,
-          id_usuario_duenio,
-          id_libro,
-          comentario_final,
-        },
-      ])
+      .insert([{
+        id_usuario_solicitante,
+        id_usuario_duenio,
+        id_libro,
+        comentario_final,
+        estado: "pendiente",
+      }])
       .select();
 
     if (error) throw error;
@@ -25,8 +23,8 @@ export const crearIntercambio = async (req, res) => {
   }
 };
 
-// Obtener todos los intercambios
 export const obtenerIntercambios = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { usuario, titulo } = req.query;
 
@@ -62,8 +60,8 @@ export const obtenerIntercambios = async (req, res) => {
   }
 };
 
-// Obtener un intercambio por ID
 export const obtenerIntercambioPorId = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { id } = req.params;
 
@@ -80,8 +78,8 @@ export const obtenerIntercambioPorId = async (req, res) => {
   }
 };
 
-// Actualizar estado del intercambio
 export const actualizarEstadoIntercambio = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { id } = req.params;
     const { estado, comentario_final } = req.body;
@@ -99,8 +97,8 @@ export const actualizarEstadoIntercambio = async (req, res) => {
   }
 };
 
-// Eliminar un intercambio
 export const eliminarIntercambio = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { id } = req.params;
 

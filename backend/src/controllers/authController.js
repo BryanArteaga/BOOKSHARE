@@ -1,6 +1,12 @@
-import supabase from '../config/db.js';
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseAuth = createClient(
+  process.env.SUPABASE_URL,
+  process.env.SUPABASE_SERVICE_ROLE_KEY
+);
 
 export const register = async (req, res) => {
+  const supabase = supabaseAuth;
   const { email, password, nombre, apellido, universidad, carrera } = req.body;
 
   try {
@@ -56,6 +62,7 @@ export const register = async (req, res) => {
 };
 
 export const login = async (req, res) => {
+  const supabase = supabaseAuth;
   const { email, password } = req.body;
 
   try {
@@ -86,6 +93,7 @@ export const login = async (req, res) => {
 };
 
 export const actualizarEmail = async (req, res) => {
+  const supabase = supabaseAuth;
   const { nuevoEmail } = req.body;
   const token = req.headers.authorization?.split(" ")[1];
 
@@ -112,6 +120,7 @@ export const actualizarEmail = async (req, res) => {
 
 
 export const cambiarPassword = async (req, res) => {
+  const supabase = supabaseAuth;
   const { email } = req.body;
 
   try {
@@ -134,6 +143,7 @@ export const cambiarPassword = async (req, res) => {
 };
 
 export const nuevaPassword = async (req, res) => {
+  const supabase = supabaseAuth;
   const { token, newPassword } = req.body;
 
   try {

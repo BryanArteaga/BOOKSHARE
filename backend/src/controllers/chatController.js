@@ -1,6 +1,6 @@
-import supabase from '../config/db.js';
 
 export const crearChat = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { id_usuario_1, id_usuario_2 } = req.body;
 
@@ -37,6 +37,7 @@ export const crearChat = async (req, res) => {
 };
 
 export const listarChatsUsuario = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { usuario, nombre } = req.query;
 
@@ -44,7 +45,6 @@ export const listarChatsUsuario = async (req, res) => {
       return res.status(400).json({ error: 'Debe especificar el id del usuario autenticado.' });
     }
 
-    // Traer todos los chats donde participe el usuario
     let { data, error } = await supabase
       .from('chat')
       .select(`
@@ -58,8 +58,6 @@ export const listarChatsUsuario = async (req, res) => {
       .or(`id_usuario_1.eq.${usuario},id_usuario_2.eq.${usuario}`);
 
     if (error) throw error;
-
-    // Si se filtra por nombre del otro usuario
     if (nombre) {
       data = data.filter(chat => {
         const otro = chat.id_usuario_1 === usuario ? chat.usuario_2 : chat.usuario_1;
@@ -74,8 +72,8 @@ export const listarChatsUsuario = async (req, res) => {
   }
 };
 
-// Obtener detalles de un chat específico por ID
 export const obtenerChatPorId = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { id_chat } = req.params;
 
@@ -93,8 +91,8 @@ export const obtenerChatPorId = async (req, res) => {
   }
 };
 
-// Eliminar un chat
 export const borrarChat = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { id_chat } = req.params;
 

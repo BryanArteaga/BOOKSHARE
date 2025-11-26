@@ -4,11 +4,12 @@ import {
   enviarNotificacion,
   obtenerNotificaciones,
 } from "../controllers/notificationController.js";
+import { verifySupabaseToken } from '../middlewares/authMiddleware.js'
 
 const router = express.Router();
 
-router.post("/:id_usuario/fcm", guardarTokenFCM);
-router.post("/enviar", enviarNotificacion);
-router.get("/:id_usuario", obtenerNotificaciones);
+router.post("/:id_usuario/fcm", verifySupabaseToken, guardarTokenFCM);
+router.post("/enviar", verifySupabaseToken, enviarNotificacion);
+router.get("/:id_usuario", verifySupabaseToken, obtenerNotificaciones);
 
 export default router;

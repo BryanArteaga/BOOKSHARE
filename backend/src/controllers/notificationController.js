@@ -1,9 +1,9 @@
 import { sendPushNotification } from "../service/notificationService.js";
-import supabase from "../config/db.js";
 
 export const guardarTokenFCM = async (req, res) => {
+  const supabase = req.supabase;
   try {
-    const { id_usuario } = req.params;
+    const id_usuario = req.user.id;
     const { token } = req.body;
 
     if (!token) return res.status(400).json({ error: "Token FCM requerido." });
@@ -33,8 +33,9 @@ export const enviarNotificacion = async (req, res) => {
 };
 
 export const obtenerNotificaciones = async (req, res) => {
+  const supabase = req.supabase;
   try {
-    const { id_usuario } = req.params;
+    const id_usuario = req.user.id;
     const { data, error } = await supabase
       .from("notificacion")
       .select("*")

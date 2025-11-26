@@ -1,12 +1,12 @@
-import supabase from '../config/db.js';
 import path from 'path';
 import { subirBookImage, eliminarBookImage } from '../service/storageService.js';
 import { libroSchema } from '../schemas/libroSchema.js';
 
 export const crearLibro = async (req, res) => {
+  const supabase = req.supabase;
   try {
-    const { titulo, autor, materia, estado, descripcion, disponible, id_usuario } = req.body;
-
+    const id_usuario = req.user.id;
+    const { titulo, autor, materia, estado, descripcion, disponible } = req.body;
     const { error } = libroSchema.validate({
       titulo,
       autor,
@@ -73,6 +73,7 @@ export const crearLibro = async (req, res) => {
 
 
 export const obtenerLibro = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { titulo, autor, materia, estado, disponible, id_usuario } = req.query;
 
@@ -87,7 +88,7 @@ export const obtenerLibro = async (req, res) => {
 
     const { data, error } = await query.order('fecha_publicacion', { ascending: false });
     if (error) throw error;
-    if (!data.length) return res.status(404).json({ message: 'No se encontraron libros.' });
+    if (!data.length) return res.json([]);
 
     res.json(data);
   } catch (error) {
@@ -97,6 +98,7 @@ export const obtenerLibro = async (req, res) => {
 };
 
 export const obtenerLibroPorId = async (req, res) => {
+  const supabase = req.supabase;
   const { id } = req.params
   try {
     const { data, error } = await supabase.from('libro').select('*').eq('id_libro', id).single()
@@ -108,39 +110,92 @@ export const obtenerLibroPorId = async (req, res) => {
 };
 
 export const actualizarLibro = async (req, res) => {
+  const supabase = req.supabase;
   const { id } = req.params;
+
   try {
+    const { data: libroActual, error: getError } = await supabase
+      .from("libro")
+      .select("foto_url, id_usuario")
+      .eq("id_libro", id)
+      .single();
+
+    if (getError) throw getError;
+
+    if (libroActual.id_usuario !== req.user.id) {
+      return res.status(403).json({
+        error: "No puedes modificar un libro que no es tuyo"
+      });
+    }
+
     let updateData = { ...req.body };
 
     if (req.file?.path) {
+      if (libroActual?.foto_url) {
+        const fileName = path.basename(libroActual.foto_url);
+        await eliminarBookImage(fileName);
+      }
+
       const fileName = `${Date.now()}_${path.basename(req.file.originalname)}`;
       const foto_url = await subirBookImage(req.file.path, fileName);
       updateData.foto_url = foto_url;
     }
 
-    const { data, error } = await supabase.from('libro').update(updateData).eq('id_libro', id).select();
+    const { data, error } = await supabase
+      .from("libro")
+      .update(updateData)
+      .eq("id_libro", id)
+      .select();
+
     if (error) throw error;
-    res.json(data[0]);
+
+    res.json({
+      message: "Libro actualizado correctamente",
+      libro: data[0],
+    });
+
   } catch (error) {
+    console.error("Error al actualizar libro:", error.message);
     res.status(500).json({ error: error.message });
   }
 };
 
+
 export const borrarLibro = async (req, res) => {
+  const supabase = req.supabase;
   const { id } = req.params;
+
   try {
-    const { data: libro } = await supabase.from('libro').select('foto_url').eq('id_libro', id).single();
+    const { data: libro, error: libroError } = await supabase
+      .from("libro")
+      .select("foto_url, id_usuario")
+      .eq("id_libro", id)
+      .single();
 
-    const { error } = await supabase.from('libro').delete().eq('id_libro', id);
+    if (libroError) throw libroError;
+    if (libro.id_usuario !== req.user.id) {
+      return res.status(403).json({
+        error: "No puedes borrar un libro que no es tuyo"
+      });
+    }
+
+    const { error } = await supabase
+      .from("libro")
+      .delete()
+      .eq("id_libro", id);
+
     if (error) throw error;
-
     if (libro?.foto_url) {
       const fileName = path.basename(libro.foto_url);
       await eliminarBookImage(fileName);
     }
 
-    res.json({ message: 'Libro eliminado correctamente' });
+    res.json({
+      message: "Libro eliminado correctamente"
+    });
+
   } catch (error) {
+    console.error("Error al borrar libro:", error.message);
     res.status(500).json({ error: error.message });
   }
 };

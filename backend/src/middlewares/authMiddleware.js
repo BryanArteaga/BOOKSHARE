@@ -3,27 +3,40 @@ import dotenv from 'dotenv'
 
 dotenv.config()
 
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
-
 export const verifySupabaseToken = async (req, res, next) => {
   const authHeader = req.headers.authorization
-  if (!authHeader) return res.status(401).json({ error: 'Token no proporcionado' })
+  if (!authHeader) {
+    return res.status(401).json({ error: 'Token no proporcionado' })
+  }
 
   const token = authHeader.split(' ')[1]
+
+  const supabase = createClient(
+    process.env.SUPABASE_URL,
+    process.env.SUPABASE_SERVICE_ROLE_KEY,
+    {
+      global: {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    }
+  )
+
   try {
-    // validar el token con Supabase
-    const { data: { user }, error } = await supabase.auth.getUser(token)
+    const { data: { user }, error } = await supabase.auth.getUser()
 
     if (error || !user) {
-      console.error('Error verificando token:', error?.message)
       return res.status(401).json({ error: 'Token inválido o expirado' })
     }
 
-    // Token válido
     req.user = user
+    req.supabase = supabase
+
     next()
+
   } catch (err) {
-    console.error('Error en verificación:', err)
-    return res.status(401).json({ error: 'Token inválido o expirado' })
+    console.error('Token inválido o expirado:', err);
+    return res.status(500).json({ error: err.message || err });
   }
 }

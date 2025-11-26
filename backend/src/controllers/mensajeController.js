@@ -1,7 +1,6 @@
-import supabase from '../config/db.js';
 
-// Crear un mensaje en un chat
 export const crearMensaje = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { id_chat, id_usuario, contenido } = req.body;
 
@@ -18,8 +17,8 @@ export const crearMensaje = async (req, res) => {
   }
 };
 
-// Obtener todos los mensajes de un chat
 export const obtenerMensajesPorChat = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { id_chat } = req.params;
 
@@ -36,8 +35,8 @@ export const obtenerMensajesPorChat = async (req, res) => {
   }
 };
 
-// Eliminar un mensaje
 export const eliminarMensaje = async (req, res) => {
+  const supabase = req.supabase;
   try {
     const { id_mensaje } = req.params;
 

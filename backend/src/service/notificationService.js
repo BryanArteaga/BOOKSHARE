@@ -2,7 +2,9 @@ import admin from "firebase-admin";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import supabase from "../config/db.js";
+import { supabaseAdmin } from "../config/supabaseAdmin.js";
+import { supabaseRealtime } from "../config/realtimeClient.js"; 
+
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,7 +22,7 @@ const messaging = admin.messaging();
 
 export const sendPushNotification = async (id_usuario, titulo, cuerpo, data = {}) => {
   try {
-    const { data: userData, error: userError } = await supabase
+    const { data: userData, error: userError } = await supabaseAdmin
       .from("usuario")
       .select("fcm_token")
       .eq("id_usuario", id_usuario)
@@ -42,9 +44,17 @@ export const sendPushNotification = async (id_usuario, titulo, cuerpo, data = {}
 
     const response = await messaging.send(mensaje);
 
-    await supabase.from("notificacion").insert([
+    await supabaseAdmin.from("notificacion").insert([
       { id_usuario, tipo: data.tipo || "sistema", titulo, cuerpo },
     ]);
+
+    supabaseRealtime
+      .channel("realtime_general")
+      .send({
+        type: "broadcast",
+        event: "push-notification",
+        payload: { id_usuario, titulo, cuerpo, data },
+      });
 
     return response;
   } catch (error) {

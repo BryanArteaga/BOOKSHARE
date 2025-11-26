@@ -2,7 +2,7 @@ import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
 import router from './routes/index.js';
-import { iniciarRealtimeMensajes } from './service/realtimeService.js';
+import { iniciarRealtime } from './service/realtimeService.js';
 
 dotenv.config();
 
@@ -21,7 +21,7 @@ if (process.env.NODE_ENV !== 'test') {
     app.listen(PORT, () => {
         console.log(`Servidor corriendo en http://localhost:${PORT}`);
 
-        iniciarRealtimeMensajes();
+        iniciarRealtime();
     });
 }
 

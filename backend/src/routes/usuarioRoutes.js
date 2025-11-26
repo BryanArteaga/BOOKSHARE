@@ -8,7 +8,7 @@ import { verifySupabaseToken } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
 
-router.get("/:id", verifySupabaseToken, obtenerUsuarioId);
+router.get("/:id", obtenerUsuarioId);
 router.put("/:id", verifySupabaseToken, actualizarUsuario);
 router.delete("/:id", verifySupabaseToken, eliminarUsuario);
 

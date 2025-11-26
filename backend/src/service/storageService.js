@@ -1,4 +1,4 @@
-import supabase from '../config/db.js';
+import { supabaseAdmin } from '../config/supabaseAdmin.js';
 import fs from 'fs';
 
 /**
@@ -11,31 +11,31 @@ export const subirBookImage = async (filePath, fileName, bucketName = 'book_imag
   try {
     const fileBuffer = fs.readFileSync(filePath);
 
-    // Subir el archivo
-    const { data, error } = await supabase.storage
+    const { data, error } = await supabaseAdmin.storage
       .from(bucketName)
       .upload(`libros/${fileName}`, fileBuffer, {
-        contentType: 'image/jpeg',
         upsert: true,
+        contentType: "image/jpeg"
       });
 
     if (error) throw error;
 
-    // Obtener la URL pública
-    const { data: publicURL } = supabase.storage.from(bucketName).getPublicUrl(data.path);
+    const { data: signed } = await supabaseAdmin.storage
+      .from(bucketName)
+      .createSignedUrl(data.path, 60 * 60 * 24 * 7);
 
-    return publicURL.publicUrl;
+    return signed.signedUrl;
+
   } catch (err) {
-    console.error('Error subiendo imagen:', err.message);
-    throw new Error('Error al subir la imagen a Supabase Storage');
+    console.error('Error al subir imagen:', err.message);
+    throw new Error("Error al subir la imagen a Supabase Storage");
   }
 };
 
 export const eliminarBookImage = async (fileName, bucketName = 'book_images') => {
   try {
-    const { error } = await supabase.storage.from(bucketName).remove([`libros/${fileName}`]);
+    const { error } = await supabaseAdmin.storage.from(bucketName).remove([`libros/${fileName}`]);
     if (error) throw error;
-    console.log(`Imagen ${fileName} eliminada correctamente`);
   } catch (err) {
     console.error('Error al eliminar imagen:', err.message);
   }

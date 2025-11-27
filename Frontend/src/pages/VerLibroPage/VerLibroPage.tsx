@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import StarRating from "../../components/StarRating/StarRating";
@@ -9,7 +10,6 @@ import PantallaDeCarga from "../../components/PantallaCarga/PantallaDeCarga";
 import "./VerLibroPage.css";
 
 const VerLibroPage: React.FC = () => {
-  // ...tus estados y lógica previas
   const { id } = useParams<{ id: string }>();
   const [libro, setLibro] = useState<any>(null);
   const [usuario, setUsuario] = useState<any>(null);

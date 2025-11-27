@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState } from "react";
 import PantallaDeCarga from "../../components/PantallaCarga/PantallaDeCarga";
 import Modal from "../../components/Modal/modal";

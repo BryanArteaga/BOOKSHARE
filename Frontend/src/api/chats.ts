@@ -15,12 +15,32 @@ export async function createChat(otherUserId: string) {
   });
 }
 
-export async function sendChatMessage(chatId: string, formData: FormData) {
-  return fetch(`${API_URL}/chat/${chatId}/mensajes`, {
+export async function getChatEntreUsuarios(u1: string, u2: string) {
+  return apiFetch(`/chat/buscar?u1=${u1}&u2=${u2}`);
+}
+
+export async function sendChatMessage(chatId: string, payload: FormData | { texto?: string } | string) {
+  // Si es FormData (imagen + texto)
+  if (payload instanceof FormData) {
+    const res = await fetch(`${API_URL}/mensaje/chat/${chatId}/mensajes`, {
+      method: "POST",
+      body: payload,
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+        // NO Content-Type: lo añade el navegador automáticamente
+      },
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => "");
+      throw new Error(txt || `Error ${res.status}`);
+    }
+    return res.json();
+  }
+
+  // Si es texto simple (o un objeto con texto)
+  const contenido = typeof payload === "string" ? payload : payload?.texto;
+  return apiFetch(`/mensaje/chat/${chatId}/mensajes`, {
     method: "POST",
-    body: formData,
-    headers: {
-      Authorization: `Bearer ${localStorage.getItem("token")}`,
-    },
-  }).then((res) => res.json());
+    body: JSON.stringify({ contenido }),
+  });
 }

@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState } from "react";
 import PantallaDeCarga from "../../components/PantallaCarga/PantallaDeCarga";
 import Modal from "../../components/Modal/modal";
@@ -6,22 +5,41 @@ import {
   getSolicitudesEnviadas,
   getSolicitudesRecibidas,
   cancelarSolicitud,
-  actualizarEstadoSolicitud
+  actualizarEstadoSolicitud,
 } from "../../api/intercambio";
-import "./SolicitudesPage.css"
+import "./SolicitudesPage.css";
+import { useNavigate } from "react-router-dom";
+import { getChatEntreUsuarios } from "../../api/chats";
+
+interface Solicitud {
+  id_intercambio: string;
+  estado: string;
+  comentario_final?: string | null;
+  libro?: {
+    titulo: string;
+    autor: string;
+  };
+  solicitante?: {
+    nombre: string;
+    apellido: string;
+  };
+  id_usuario_solicitante?: string;
+  id_usuario_duenio?: string;
+}
 
 const SolicitudesPage: React.FC = () => {
   const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
   const userId = storedUser.id_usuario || storedUser.id;
+  const navigate = useNavigate();
+  const [enviadas, setEnviadas] = useState<Solicitud[]>([]);
+  const [recibidas, setRecibidas] = useState<Solicitud[]>([]);
 
-  const [enviadas, setEnviadas] = useState<any[]>([]);
-  const [recibidas, setRecibidas] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Modal para confirmaciones
   const [modalInfo, setModalInfo] = useState<null | {
-    type: "cancel"|"accept"|"reject",
-    solicitud: any
+    type: "cancel" | "accept" | "reject";
+    solicitud: Solicitud;
   }>(null);
 
   const cargarSolicitudes = async () => {
@@ -29,7 +47,7 @@ const SolicitudesPage: React.FC = () => {
     try {
       const [dataEnviadas, dataRecibidas] = await Promise.all([
         getSolicitudesEnviadas(userId),
-        getSolicitudesRecibidas(userId)
+        getSolicitudesRecibidas(userId),
       ]);
       setEnviadas(dataEnviadas);
       setRecibidas(dataRecibidas);
@@ -51,9 +69,43 @@ const SolicitudesPage: React.FC = () => {
   };
 
   const handleAceptar = async (id: string) => {
-    await actualizarEstadoSolicitud(id, "aceptada");
-    cargarSolicitudes();
-    setModalInfo(null);
+    try {
+      console.log("Aceptar solicitud - id:", id);
+      // Llamamos al endpoint PUT /intercambio/:id -> espera que el backend devuelva { intercambio, chat }
+      const resp = await actualizarEstadoSolicitud(id, "aceptada");
+      console.log("Respuesta actualizarEstadoSolicitud:", resp);
+
+      // Si backend devolvió chat (nuevo o existente), navegar directo
+      if (resp?.chat?.id_chat) {
+        console.log("Navegando al chat:", resp.chat.id_chat);
+        navigate(`/chat/${resp.chat.id_chat}`);
+      } else {
+        // Si no hay chat en la respuesta, intentar buscarlo (fallback)
+        const solicitud = recibidas.find((s) => s.id_intercambio === id);
+
+        if (
+          solicitud &&
+          solicitud.id_usuario_solicitante &&
+          solicitud.id_usuario_duenio
+        ) {
+          const chat = await getChatEntreUsuarios(
+            solicitud.id_usuario_solicitante,
+            solicitud.id_usuario_duenio
+          );
+
+          if (chat?.id_chat) navigate(`/chat/${chat.id_chat}`);
+        }
+      }
+
+      // refrescar la lista
+      cargarSolicitudes();
+      setModalInfo(null);
+    } catch (err) {
+      console.error("Error al aceptar solicitud:", err);
+      // opcional: mostrar un toast o mensaje de error en UI
+      setModalInfo(null);
+      cargarSolicitudes();
+    }
   };
 
   const handleRechazar = async (id: string) => {
@@ -68,7 +120,6 @@ const SolicitudesPage: React.FC = () => {
 
       <h1>Solicitudes</h1>
       <div className="solicitudes-section">
-
         {/* --- Solicitudes Recibidas --- */}
         <div className="solicitudes-list">
           <h2>Solicitudes Recibidas</h2>
@@ -78,9 +129,13 @@ const SolicitudesPage: React.FC = () => {
             recibidas.map((sol) => (
               <div key={sol.id_intercambio} className="sol-card">
                 <div>
-                  <b>{sol.solicitante?.nombre} {sol.solicitante?.apellido}</b> Solicita: <b>{sol.libro?.titulo}</b>
-                  <br/>
-                  Estado: <span className={`estado-${sol.estado}`}>{sol.estado}</span>
+                  <b>
+                    {sol.solicitante?.nombre} {sol.solicitante?.apellido}
+                  </b>{" "}
+                  Solicita: <b>{sol.libro?.titulo}</b>
+                  <br />
+                  Estado:{" "}
+                  <span className={`estado-${sol.estado}`}>{sol.estado}</span>
                 </div>
                 {/* Aquí muestra el comentario del solicitante */}
                 {sol.comentario_final && (
@@ -88,8 +143,20 @@ const SolicitudesPage: React.FC = () => {
                 )}
                 {sol.estado === "pendiente" && (
                   <div className="acciones">
-                    <button onClick={() => setModalInfo({ type: "accept", solicitud: sol })}>Aceptar</button>
-                    <button onClick={() => setModalInfo({ type: "reject", solicitud: sol })}>Rechazar</button>
+                    <button
+                      onClick={() =>
+                        setModalInfo({ type: "accept", solicitud: sol })
+                      }
+                    >
+                      Aceptar
+                    </button>
+                    <button
+                      onClick={() =>
+                        setModalInfo({ type: "reject", solicitud: sol })
+                      }
+                    >
+                      Rechazar
+                    </button>
                   </div>
                 )}
               </div>
@@ -107,8 +174,9 @@ const SolicitudesPage: React.FC = () => {
               <div key={sol.id_intercambio} className="sol-card">
                 <div>
                   <b>{sol.libro?.titulo}</b> a <b>{sol.libro?.autor}</b>
-                  <br/>
-                  Estado: <span className={`estado-${sol.estado}`}>{sol.estado}</span>
+                  <br />
+                  Estado:{" "}
+                  <span className={`estado-${sol.estado}`}>{sol.estado}</span>
                 </div>
                 {/* Aquí muestra tu propio mensaje enviado con la solicitud */}
                 {sol.comentario_final && (
@@ -116,7 +184,13 @@ const SolicitudesPage: React.FC = () => {
                 )}
                 {sol.estado === "pendiente" && (
                   <div className="acciones">
-                    <button onClick={() => setModalInfo({ type: "cancel", solicitud: sol })}>Cancelar</button>
+                    <button
+                      onClick={() =>
+                        setModalInfo({ type: "cancel", solicitud: sol })
+                      }
+                    >
+                      Cancelar
+                    </button>
                   </div>
                 )}
               </div>

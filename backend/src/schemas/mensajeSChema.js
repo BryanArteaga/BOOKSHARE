@@ -9,5 +9,7 @@ export const mensajeSchema = Joi.object({
     .required(),
   contenido: Joi.string()
     .max(700)
-    .required()
+    .required(),
+  leido: Joi.boolean()
+  .default(false)
 });

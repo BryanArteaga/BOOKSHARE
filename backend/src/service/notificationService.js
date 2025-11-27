@@ -3,8 +3,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { supabaseAdmin } from "../config/supabaseAdmin.js";
-import { supabaseRealtime } from "../config/realtimeClient.js"; 
-
+import { supabaseRealtime } from "../config/realtimeClient.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -20,8 +19,10 @@ if (!admin.apps.length) {
 
 const messaging = admin.messaging();
 
+// ENVÍA PUSH + GUARDA EN TABLA + BROADCAST
 export const sendPushNotification = async (id_usuario, titulo, cuerpo, data = {}) => {
   try {
+    // Busca el token de destino
     const { data: userData, error: userError } = await supabaseAdmin
       .from("usuario")
       .select("fcm_token")
@@ -42,18 +43,27 @@ export const sendPushNotification = async (id_usuario, titulo, cuerpo, data = {}
       },
     };
 
-    const response = await messaging.send(mensaje);
+    // ENVÍA PUSH
+    const response = await messaging.send(mensaje).catch(e => {
+      console.error("Error Push FCM:", e);
+      throw e;
+    });
 
+    // GUARDA NOTIFICACION EN BD (NO bloquea si falla)
     await supabaseAdmin.from("notificacion").insert([
       { id_usuario, tipo: data.tipo || "sistema", titulo, cuerpo },
-    ]);
+    ]).catch(e => {
+      console.warn("No se pudo guardar la noti en BD:", e.message);
+    });
 
+
+    // BROADCAST realtime para el frontend
     supabaseRealtime
       .channel("realtime_general")
       .send({
         type: "broadcast",
-        event: "push-notification",
-        payload: { id_usuario, titulo, cuerpo, data },
+        event: "nueva-notificacion",
+        payload: { id_usuario, titulo, cuerpo, tipo: data.tipo, extra: data.extra },
       });
 
     return response;

@@ -1,30 +1,30 @@
 .solicitud-modal-textarea {
-    width: 100%;
-    border-radius: 10px;
-    border: 1px solid #b9b9b9;
-    font-size: 1rem;
-    padding: 1rem;
-    margin-top: 1.1rem;
-    background: #f8f9fc;
-    color: #333;
-    min-height: 82px;
-    transition: border-color 0.2s;
-    box-sizing: border-box;
-    resize: vertical;
-    box-shadow: 0 1px 6px rgba(0,0,0,0.06);
-  }
-  
-  .solicitud-modal-textarea:focus {
-    border-color: #007bff;
-    outline: none;
-    background: #f4f9ff;
-  }
-  
-  .solicitud-modal-label {
-    font-size: 1rem;
-    color: #333;
-    font-weight: 600;
-    display: block;
-    margin-bottom: 0.6rem;
-    margin-top: 0.3rem;
-  }
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #b9b9b9;
+  font-size: 1rem;
+  padding: 1rem;
+  margin-top: 1.1rem;
+  background: #f8f9fc;
+  color: #333;
+  min-height: 82px;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+  resize: vertical;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+}
+
+.solicitud-modal-textarea:focus {
+  border-color: #007bff;
+  outline: none;
+  background: #f4f9ff;
+}
+
+.solicitud-modal-label {
+  font-size: 1rem;
+  color: #333;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 0.6rem;
+  margin-top: 0.3rem;
+}

@@ -2,18 +2,21 @@ import React, { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import "./Chatindividual.css";
 import { getChatById, sendChatMessage } from "../../api/chats";
+import { marcarMensajesLeidos } from "../../api/messages";
+import { supabase } from "../../SupabaseClient";
 
-interface Message {
+interface ChatMessage {
   id: string;
   senderId: string;
-  text?: string;
-  imageUrl?: string;
+  text?: string | null;
+  imageUrl?: string | null;
   created_at: string;
+  id_chat?: string; // si viene desde realtime
 }
 
 const ChatRoomPage: React.FC = () => {
   const { id } = useParams();
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [otherUserName, setOtherUserName] = useState("");
   const [currentUserId, setCurrentUserId] = useState("");
   const [text, setText] = useState("");
@@ -22,17 +25,54 @@ const ChatRoomPage: React.FC = () => {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const channel = supabase
+      .channel("realtime_general")
+      .on("broadcast", { event: "nuevo-mensaje" }, (payload) => {
+        const mensaje = payload.payload as ChatMessage;
+        if (mensaje.id_chat === id) {
+          setMessages((msgs) => [...msgs, mensaje]);
+        }
+      })
+
+      .subscribe();
+
+    return () => {
+      channel.unsubscribe();
+    };
+  }, [id]);
+
+  useEffect(() => {
     const loadChat = async () => {
       if (!id) return;
-
-      const chat = await getChatById(id);
-
-      setMessages(chat.mensajes);
-      setOtherUserName(chat.otro_usuario_nombre);
-      setCurrentUserId(chat.mi_id);
+      try {
+        const chat = await getChatById(id);
+        const nombre =
+          chat.otro_usuario_nombre ??
+          (chat.chat?.usuario_1 && chat.chat?.usuario_2
+            ? String(chat.chat.usuario_1.id_usuario) === String(chat.mi_id)
+              ? `${chat.chat.usuario_2.nombre} ${chat.chat.usuario_2.apellido}`
+              : `${chat.chat.usuario_1.nombre} ${chat.chat.usuario_1.apellido}`
+            : "Usuario");
+        setMessages(chat.mensajes || []);
+        setOtherUserName(nombre);
+        setCurrentUserId(String(chat.mi_id || ""));
+      } catch (err) {
+        console.error("Error cargando chat:", err);
+      }
     };
-
     loadChat();
+  }, [id]);
+
+  useEffect(() => {
+    const marcarLeidos = async () => {
+      if (!id) return;
+      try {
+        await marcarMensajesLeidos(id);
+      } catch (e) {
+        console.error(e);
+      }
+    };
+    marcarLeidos();
   }, [id]);
 
   useEffect(() => {
@@ -45,19 +85,61 @@ const ChatRoomPage: React.FC = () => {
 
   const handleSend = async () => {
     if (!id) return;
-    if (!text && !image) return;
+    if (!text.trim() && !image) return;
 
-    const formData = new FormData();
-    formData.append("texto", text);
-    if (image) formData.append("imagen", image);
+    try {
+      if (image) {
+        // multipart: imagen + texto (si existe)
+        const formData = new FormData();
+        if (text && text.trim()) formData.append("texto", text.trim());
+        formData.append("imagen", image);
+        const result = await sendChatMessage(id, formData);
+        // backend debería devolver el mensaje mapeado; si no, recargamos
+        if (result && result.id) {
+          const mapped: ChatMessage = {
+            id: result.id || result.id_mensaje,
+            senderId: result.senderId || result.id_usuario,
+            text: result.text || result.contenido,
+            imageUrl: result.imageUrl || result.imagen_url,
+            created_at: result.created_at || result.enviado_en,
+          };
 
-    await sendChatMessage(id, formData);
+          setMessages((prev) => [...prev, mapped]);
+        } else {
+          const updated = await getChatById(id);
+          setMessages(updated.mensajes || []);
+        }
+      } else {
+        // solo texto -> enviar JSON (backend espera campo "contenido")
+        const result = await sendChatMessage(id, { texto: text.trim() });
+        if (result && result.id) {
+          const mapped = {
+            id: result.id || result.id_mensaje,
+            senderId: result.senderId || result.id_usuario,
+            text: result.text || result.contenido,
+            imageUrl: result.imageUrl || result.imagen_url,
+            created_at: result.created_at || result.enviado_en,
+          };
+          setMessages((prev) => [...prev, mapped]);
+        } else {
+          const updated = await getChatById(id);
+          setMessages(updated.mensajes || []);
+        }
+      }
 
-    const updated = await getChatById(id);
-    setMessages(updated.mensajes);
+      setText("");
+      setImage(null);
+    } catch (err) {
+      console.error("Error enviando mensaje:", err);
+    }
+  };
 
-    setText("");
-    setImage(null);
+  // Enviar con Enter (Shift+Enter = nueva línea)
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
   };
 
   return (
@@ -80,7 +162,6 @@ const ChatRoomPage: React.FC = () => {
             {msg.imageUrl && (
               <img src={msg.imageUrl} alt="" className="msg-img" />
             )}
-
             <span className="msg-time">
               {new Date(msg.created_at).toLocaleTimeString([], {
                 hour: "2-digit",
@@ -89,7 +170,6 @@ const ChatRoomPage: React.FC = () => {
             </span>
           </div>
         ))}
-
         <div ref={bottomRef}></div>
       </div>
 
@@ -105,6 +185,7 @@ const ChatRoomPage: React.FC = () => {
           placeholder="Escribe un mensaje..."
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onKeyDown={handleKeyDown}
         />
 
         <button className="send-btn" onClick={handleSend}>

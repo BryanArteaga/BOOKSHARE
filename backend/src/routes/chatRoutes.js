@@ -3,12 +3,13 @@ import {
     obtenerChatPorId,
     listarChatsUsuario,
     crearChat,
-    borrarChat
+    borrarChat,
+    obtenerChatEntreUsuarios
 } from '../controllers/chatController.js'
 import { verifySupabaseToken } from '../middlewares/authMiddleware.js'
 
 const router = express.Router()
-
+router.get("/buscar", verifySupabaseToken, obtenerChatEntreUsuarios); 
 router.get('/', verifySupabaseToken, listarChatsUsuario)
 router.post('/', verifySupabaseToken, crearChat)
 router.get('/:id', verifySupabaseToken, obtenerChatPorId)

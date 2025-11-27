@@ -5,12 +5,12 @@ import StarRating from "../../components/StarRating/StarRating";
 import { getBookById } from "../../api/books";
 import { crearSolicitudIntercambio } from "../../api/intercambio";
 import { getUserProfile } from "../../api/user";
+import ComentariosPreview from "../Comentarios/ComentariosPreview";
 import SolicitudMensajeModal from "../../components/SolicitudMensajeModal/SolicitudMensajeModal";
 import PantallaDeCarga from "../../components/PantallaCarga/PantallaDeCarga";
 import "./VerLibroPage.css";
 
 const VerLibroPage: React.FC = () => {
-  // ...tus estados y lógica previas
   const { id } = useParams<{ id: string }>();
   const [libro, setLibro] = useState<any>(null);
   const [usuario, setUsuario] = useState<any>(null);
@@ -84,7 +84,7 @@ const VerLibroPage: React.FC = () => {
           className="libro-cover-full"
         />
       </div>
-      <div className="libro-main-columns">
+      <div className="libro-main-content">
         <div className="libro-info-col">
           <h1 className="libro-title">{libro.titulo}</h1>
           <div className="libro-author">por {libro.autor}</div>
@@ -125,52 +125,96 @@ const VerLibroPage: React.FC = () => {
             <span className="libro-section-label">Descripción:</span>
             <p>{libro.descripcion}</p>
           </div>
-        </div>
 
-        <div className="libro-publicador-col">
-          <h3 className="libro-section-label">Publicado por</h3>
-          <div>
-            <p className="publisher-user-public">
-              {usuario?.nombre} {usuario?.apellido}
-            </p>
-            <p className="publisher-details">
-              {usuario?.carrera} • {usuario?.universidad}
-            </p>
-            <StarRating rating={4.2} />
-          </div>
+          <div className="libro-publicador-card">
+            <h3 className="libro-section-label">Publicado por</h3>
+            <div className="publisher-info">
+              <p className="publisher-user-public">
+                {usuario?.nombre} {usuario?.apellido}
+              </p>
+              <p className="publisher-details">
+                {usuario?.carrera} • {usuario?.universidad}
+              </p>
+              <StarRating rating={4.2} />
+            </div>
 
-          {/* Botón de Solicitar intercambio */}
-          {libro.disponible && userId !== libro.id_usuario && (
-            <>
-              <button
-                className="chat-btn"
-                onClick={() => setShowModal(true)}
-                style={{ marginTop: "1.2rem" }}
+            {/* Botón de Solicitar intercambio */}
+            {libro.disponible && userId !== libro.id_usuario ? (
+              <>
+                <button
+                  className="chat-btn"
+                  onClick={() => setShowModal(true)}
+                  style={{ marginTop: "1.2rem", width: "100%" }}
+                >
+                  Solicitar intercambio
+                </button>
+                {solicitudMensaje && (
+                  <p
+                    style={{
+                      color: solicitudMensaje.includes("correctamente")
+                        ? "green"
+                        : "red",
+                      marginTop: "0.5rem",
+                      fontWeight: "600",
+                    }}
+                  >
+                    {solicitudMensaje}
+                  </p>
+                )}
+                <SolicitudMensajeModal
+                  open={showModal}
+                  mensaje={mensajeSolicitud}
+                  onMensajeChange={setMensajeSolicitud}
+                  onEnviar={handleEnviarSolicitud}
+                  onCancel={() => setShowModal(false)}
+                />
+              </>
+            ) : userId === libro.id_usuario ? (
+              <p
+                style={{
+                  marginTop: "1.2rem",
+                  color: "#999",
+                  fontSize: "14px",
+                  textAlign: "center",
+                }}
               >
-                Solicitar intercambio
-              </button>
-              {solicitudMensaje && (
-                <p
+                Este es tu libro
+              </p>
+            ) : (
+              <p
+                style={{
+                  marginTop: "1.2rem",
+                  color: "#d93025",
+                  fontSize: "14px",
+                  textAlign: "center",
+                  fontWeight: "600",
+                }}
+              >
+                Este libro no está disponible
+              </p>
+            )}
+
+            {/* Sección de comentarios - Debajo de Publicado por */}
+            <div className="libro-comentarios-section">
+              <h3 style={{ margin: "0 0 1rem 0", color: "#222" }}>
+                Comentarios
+              </h3>
+              <ComentariosPreview idLibro={libro.id_libro} />
+              <div style={{ marginTop: "1rem" }}>
+                <a
+                  href={`/libro/${libro.id_libro}/comentarios`}
+                  className="chat-btn"
                   style={{
-                    color: solicitudMensaje.includes("correctamente")
-                      ? "green"
-                      : "red",
-                    marginTop: "0.5rem",
-                    fontWeight: "600",
+                    display: "inline-block",
+                    fontSize: "0.9rem",
+                    padding: "0.6rem 1.2rem",
                   }}
                 >
-                  {solicitudMensaje}
-                </p>
-              )}
-              <SolicitudMensajeModal
-                open={showModal}
-                mensaje={mensajeSolicitud}
-                onMensajeChange={setMensajeSolicitud}
-                onEnviar={handleEnviarSolicitud}
-                onCancel={() => setShowModal(false)}
-              />
-            </>
-          )}
+                  Ver todos
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import "./Listacomments.css";
-import { 
-  likeComentario, 
-  dislikeComentario, 
-  eliminarComentario, 
-  editarComentario 
-} from "../../api/Comments";
+import {
+  likeCalificacion,
+  dislikeCalificacion,
+  eliminarCalificacion,
+  editarCalificacion,
+} from "../../api/calificaciones";
 
 interface Comentario {
-  id: string;
+  id?: string;
   usuario_nombre: string;
   contenido: string;
   fecha: string;
@@ -16,6 +16,7 @@ interface Comentario {
   dislikes: number;
   userReaction: "like" | "dislike" | null;
   es_mio: boolean;
+  puntaje: number;
 }
 
 interface Props {
@@ -24,36 +25,37 @@ interface Props {
 }
 
 const ComentarioList: React.FC<Props> = ({ comentarios, onUpdate }) => {
-
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [nuevoTexto, setNuevoTexto] = useState("");
 
   const iniciarEdicion = (c: Comentario) => {
-    setEditandoId(c.id);
-    setNuevoTexto(c.contenido);
+    if (c.id) {
+      setEditandoId(c.id);
+      setNuevoTexto(c.contenido);
+    }
   };
 
   const guardarEdicion = async (id: string) => {
     if (!nuevoTexto.trim()) return;
-    await editarComentario(id, nuevoTexto);
+    await editarCalificacion(id, nuevoTexto);
     setEditandoId(null);
     onUpdate();
   };
 
   const borrarComentario = async (id: string) => {
     if (confirm("¿Eliminar comentario?")) {
-      await eliminarComentario(id);
+      await eliminarCalificacion(id);
       onUpdate();
     }
   };
 
-  const handleLike = async (id: string) => {
-    await likeComentario(id);
+  const handleLike = async (id?: string) => {
+    await likeCalificacion(id);
     onUpdate();
   };
 
-  const handleDislike = async (id: string) => {
-    await dislikeComentario(id);
+  const handleDislike = async (id?: string) => {
+    await dislikeCalificacion(id);
     onUpdate();
   };
 
@@ -64,7 +66,6 @@ const ComentarioList: React.FC<Props> = ({ comentarios, onUpdate }) => {
       ) : (
         comentarios.map((c) => (
           <div key={c.id} className="comentario-item">
-
             <h4 className="comentario-autor">{c.usuario_nombre}</h4>
 
             {editandoId === c.id ? (
@@ -76,10 +77,18 @@ const ComentarioList: React.FC<Props> = ({ comentarios, onUpdate }) => {
                 />
 
                 <div className="comentario-editar-botones">
-                  <button onClick={() => guardarEdicion(c.id)} className="btn-save">
+                  <button
+                    onClick={() => {
+                      if (c.id) guardarEdicion(c.id);
+                    }}
+                    className="btn-save"
+                  >
                     Guardar
                   </button>
-                  <button onClick={() => setEditandoId(null)} className="btn-cancel">
+                  <button
+                    onClick={() => setEditandoId(null)}
+                    className="btn-cancel"
+                  >
                     Cancelar
                   </button>
                 </div>
@@ -90,14 +99,20 @@ const ComentarioList: React.FC<Props> = ({ comentarios, onUpdate }) => {
 
             <div className="comentario-actions">
               <button
-                className={c.userReaction === "like" ? "btn-like active" : "btn-like"}
+                className={
+                  c.userReaction === "like" ? "btn-like active" : "btn-like"
+                }
                 onClick={() => handleLike(c.id)}
               >
                 👍 {c.likes}
               </button>
 
               <button
-                className={c.userReaction === "dislike" ? "btn-dislike active" : "btn-dislike"}
+                className={
+                  c.userReaction === "dislike"
+                    ? "btn-dislike active"
+                    : "btn-dislike"
+                }
                 onClick={() => handleDislike(c.id)}
               >
                 👎 {c.dislikes}
@@ -105,11 +120,19 @@ const ComentarioList: React.FC<Props> = ({ comentarios, onUpdate }) => {
 
               {c.es_mio && editandoId !== c.id && (
                 <>
-                  <button className="btn-edit" onClick={() => iniciarEdicion(c)}>
+                  <button
+                    className="btn-edit"
+                    onClick={() => iniciarEdicion(c)}
+                  >
                     ✏ Editar
                   </button>
 
-                  <button className="btn-delete" onClick={() => borrarComentario(c.id)}>
+                  <button
+                    className="btn-delete"
+                    onClick={() => {
+                      if (c.id) borrarComentario(c.id);
+                    }}
+                  >
                     🗑 Eliminar
                   </button>
                 </>

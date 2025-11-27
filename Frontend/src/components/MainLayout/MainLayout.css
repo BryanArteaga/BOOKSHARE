@@ -7,7 +7,7 @@
 
 :root {
   --sidebar-width: 240px;
-  --bottom-nav-height: 70px; 
+  --bottom-nav-height: 70px;
 }
 
 .main-content-area {
@@ -16,7 +16,7 @@
   flex-direction: column;
   min-height: 100vh;
   padding-left: 240px;
-  overflow: hidden;
+  overflow-y: auto;
 }
 
 @media (max-width: 768px) {

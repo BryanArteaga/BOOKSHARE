@@ -1,18 +1,34 @@
 import React, { useEffect, useState } from "react";
 import ComentarioList from "./ListaComments";
 import ComentarioForm from "./Formcomments";
-import { getComentariosLibro } from "../../api/Comments";
+import { getCalificacionesLibro } from "../../api/calificaciones";
+
+interface Comentario {
+  id?: string;
+  usuario_nombre: string;
+  contenido: string;
+  fecha: string;
+  likes: number;
+  dislikes: number;
+  userReaction: "like" | "dislike" | null;
+  es_mio: boolean;
+  puntaje: number;
+}
 
 interface Props {
   idLibro: string;
+  idUsuarioCalificado?: string; 
 }
 
-const ComentariosSection: React.FC<Props> = ({ idLibro }) => {
-  const [comentarios, setComentarios] = useState([]);
+const ComentariosSection: React.FC<Props> = ({
+  idLibro,
+  idUsuarioCalificado,
+}) => {
+  const [comentarios, setComentarios] = useState<Comentario[]>([]);
 
   const cargar = React.useCallback(async () => {
     try {
-      const data = await getComentariosLibro(idLibro);
+      const data = await getCalificacionesLibro(idLibro);
       setComentarios(data);
     } catch (error) {
       console.error("Error al cargar comentarios:", error);
@@ -29,7 +45,11 @@ const ComentariosSection: React.FC<Props> = ({ idLibro }) => {
 
       <ComentarioList comentarios={comentarios} onUpdate={cargar} />
 
-      <ComentarioForm idLibro={idLibro} onCommentAdded={cargar} />
+      <ComentarioForm
+        idLibro={idLibro}
+        idUsuarioCalificado={idUsuarioCalificado}
+        onCommentAdded={cargar}
+      />
     </div>
   );
 };

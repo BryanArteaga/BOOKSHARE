@@ -6,7 +6,8 @@ import MisLibrosPage from './pages/MisLibrosPage/MisLibrosPage';
 import EditarLibro from './pages/EditarLibro/EditarLibro';
 import PublicarLibroPage from './pages/PublicarLibroPage/PublicarLibroPage';
 import VerLibroPage from './pages/VerLibroPage/VerLibroPage';
-import ChatListPage from './pages/Chats/Listadechats';  
+import ChatListPage from './pages/Chats/Listadechats'; 
+import ChatRoomPage from './pages/Chats/Chatindividual';
 import Login from './pages/Login/Login';
 import Registro from './pages/Registro/Registro';
 import RecuperarPassword from './pages/RecuperarPassword/RecuperarPassword';
@@ -32,6 +33,7 @@ function App() {
         <Route path="/publicar" element={<PublicarLibroPage />} />
         <Route path="/libro/:id" element={<VerLibroPage />} />
         <Route path="/chat" element={<ChatListPage />} />
+        <Route path="/chat/:id" element={<ChatRoomPage />} />
         <Route path="/solicitudes" element={<SolicitudesPage />} />
       </Route>
     </Routes>

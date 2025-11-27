@@ -1,4 +1,5 @@
 .solicitudes-page {
+<<<<<<< Updated upstream
     padding: 2rem 2rem 1.5rem 2rem;
     background: #f8f9fa;
     min-height: 100vh;
@@ -118,3 +119,124 @@
       min-height: 0;
     }
   }
+=======
+  padding: 2rem 2rem 1.5rem 2rem;
+  background: #f8f9fa;
+  min-height: 100vh;
+}
+
+.solicitudes-page h1 {
+  font-size: 2rem;
+  color: #333;
+  margin-bottom: 2rem;
+}
+
+.solicitudes-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+}
+
+.solicitudes-list {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1.5rem 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  min-height: 340px;
+}
+
+.solicitudes-list h2 {
+  font-size: 1.1rem;
+  color: #0056b3;
+  margin-bottom: 1.2rem;
+  font-weight: bold;
+  border-bottom: 1px solid #e4e4e4;
+  padding-bottom: 0.5rem;
+}
+
+.sol-card {
+  margin-bottom: 1rem;
+  color: #333 !important;
+  background: #f7fbff;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 1rem;
+  border: 1px solid #e6e6e6;
+}
+
+.sol-card:last-child {
+  margin-bottom: 0;
+}
+
+.sol-card b {
+  color: #333;
+}
+
+.estado-pendiente {
+  color: #007bff;
+  font-weight: bold;
+}
+
+.estado-aceptada {
+  color: #1e7e34;
+  font-weight: bold;
+}
+
+.estado-rechazada,
+.estado-cancelada {
+  color: #d93025;
+  font-weight: bold;
+}
+
+.estado-completada {
+  color: #9b43a5;
+  font-weight: bold;
+}
+
+.acciones {
+  margin-top: 0.7rem;
+  display: flex;
+  gap: 0.7rem;
+}
+
+.acciones button {
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  background: #eef5ff;
+  color: #0056b3;
+  transition: background 0.2s;
+}
+
+.acciones button:hover {
+  background: #cbeafe;
+}
+
+.sol-mensaje {
+  background: #eefff3;
+  border-left: 4px solid #8de9bf;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  color: #389077;
+  border-radius: 7px;
+  margin-top: 5px;
+  margin-bottom: 3px;
+}
+
+@media (max-width: 1024px) {
+  .solicitudes-section {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .solicitudes-list {
+    min-height: 0;
+  }
+}
+>>>>>>> Stashed changes

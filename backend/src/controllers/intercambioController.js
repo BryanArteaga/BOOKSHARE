@@ -118,51 +118,79 @@ export const actualizarEstadoIntercambio = async (req, res) => {
   const { estado } = req.body;
 
   try {
+    // 1) Obtener intercambio
     const { data: intercambio, error: getError } = await supabase
       .from('intercambio')
       .select('*')
       .eq('id_intercambio', id)
       .single();
     if (getError) throw getError;
+    if (!intercambio) return res.status(404).json({ error: "Intercambio no encontrado." });
 
+    // 2) Permisos
     if (req.user.id !== intercambio.id_usuario_duenio) {
       return res.status(403).json({ error: "No autorizado para modificar esta solicitud." });
     }
 
+    // 3) Validar estado
     if (!["aceptada", "rechazada"].includes(estado)) {
       return res.status(400).json({ error: "Estado inválido." });
     }
 
+    let createdChat = null;
+
     if (estado === "aceptada") {
-      await supabase
+      // 4) Marcar libro como no disponible
+      const { error: updLibroErr } = await supabase
         .from('libro')
         .update({ disponible: false })
         .eq('id_libro', intercambio.id_libro);
+      if (updLibroErr) throw updLibroErr;
 
-      const { data: chatExistente } = await supabase
+      // 5) Buscar chat existente entre ambos usuarios
+      const { data: chatExistente, error: chatExistErr } = await supabase
         .from("chat")
-        .select("*")
+        .select("id_chat, id_usuario_1, id_usuario_2")
         .or(
           `and(id_usuario_1.eq.${intercambio.id_usuario_solicitante},id_usuario_2.eq.${intercambio.id_usuario_duenio}),and(id_usuario_1.eq.${intercambio.id_usuario_duenio},id_usuario_2.eq.${intercambio.id_usuario_solicitante})`
         )
         .maybeSingle();
 
+      if (chatExistErr) throw chatExistErr;
+
       if (!chatExistente) {
-        await supabase
+        // 6) Crear chat y obtener el registro creado
+        const { data: newChat, error: insertChatErr } = await supabase
           .from("chat")
-          .insert([{ id_usuario_1: intercambio.id_usuario_solicitante, id_usuario_2: intercambio.id_usuario_duenio }]);
+          .insert([{
+            id_usuario_1: intercambio.id_usuario_solicitante,
+            id_usuario_2: intercambio.id_usuario_duenio
+          }])
+          .select()
+          .single();
+        if (insertChatErr) throw insertChatErr;
+        createdChat = newChat;
+      } else {
+        createdChat = chatExistente;
       }
     }
 
+    // 7) Actualizar estado del intercambio y devolver resultado junto al chat (si aplica)
     const { data, error } = await supabase
       .from('intercambio')
       .update({ estado })
       .eq('id_intercambio', id)
-      .select();
+      .select()
+      .single();
 
     if (error) throw error;
-    res.json(data[0]);
+
+    res.json({
+      intercambio: data,
+      chat: createdChat // null si no se creó ni existía (por ejemplo en 'rechazada')
+    });
   } catch (error) {
+    console.error("actualizarEstadoIntercambio error:", error);
     res.status(500).json({ error: error.message });
   }
 };

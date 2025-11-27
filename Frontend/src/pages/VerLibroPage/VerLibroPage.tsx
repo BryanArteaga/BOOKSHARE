@@ -10,6 +10,7 @@ import PantallaDeCarga from "../../components/PantallaCarga/PantallaDeCarga";
 import "./VerLibroPage.css";
 
 const VerLibroPage: React.FC = () => {
+  // ...tus estados y lógica previas
   const { id } = useParams<{ id: string }>();
   const [libro, setLibro] = useState<any>(null);
   const [usuario, setUsuario] = useState<any>(null);

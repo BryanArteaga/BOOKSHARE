@@ -1,44 +1,59 @@
 .chatlist-container {
-  height: 100vh;
   display: flex;
   flex-direction: column;
+  height: 100%;
   background: #f4f4f4;
 }
 
 .chatlist-header {
-  padding: 15px;
+  padding: 1rem;
   background: #2563eb;
   color: white;
   text-align: center;
   font-size: 22px;
   font-weight: bold;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
 }
 
 .chatlist-content {
-  padding: 10px;
+  padding: 0.5rem;
   overflow-y: auto;
-  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
 .chatlist-item {
-  background: white;
-  padding: 12px;
-  margin-bottom: 10px;
-  border-radius: 10px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  padding: 0.6rem;
+  border-radius: 8px;
+  background: #fff;
   cursor: pointer;
-  transition: 0.2s;
-  border: 1px solid #ddd;
+  transition: background 0.12s;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.03);
 }
 
 .chatlist-item:hover {
-  background: #eaf0ff;
+  background: #f7f9fb;
 }
 
-.chatlist-text h3 {
-  font-size: 18px;
+.chatlist-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.chatlist-title {
   margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111; /* oscuro para que sea legible */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .chatlist-text p {
@@ -58,4 +73,34 @@
   padding: 20px;
   text-align: center;
   color: #555;
+}
+
+.unread-badge {
+  background: #ff4081;
+  color: white;
+  border-radius: 999px;
+  padding: 3px 7px;
+  font-size: 0.8rem;
+  margin-left: 10px;
+  font-weight: bold;
+  display: inline-block;
+  min-width: 20px;
+  text-align: center;
+}
+
+.chatlist-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #555; /* gris para el subtitulo (último mensaje) */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+
+.chatlist-time {
+  font-size: 0.8rem;
+  color: #777;
+  margin-left: 0.8rem;
+  white-space: nowrap;
 }

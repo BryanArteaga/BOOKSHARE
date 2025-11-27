@@ -4,7 +4,125 @@
   flex-direction: column;
   background: #f4f4f4;
 }
+/* Chatindividual.css - burbujas con mensaje y hora en la misma línea */
 
+.chatroom-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Mensajes */
+.chatroom-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* Burbuja base: inline-flex para poner mensaje y hora en la misma línea */
+.msg {
+  max-width: 75%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 12px;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: 0.5rem;
+  word-wrap: break-word;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  position: relative;
+}
+
+/* Mensajes enviados (alineados a la derecha) */
+.msg-sent {
+  align-self: flex-end;
+  background: #1976d2; /* azul */
+  color: #fff;         /* texto blanco */
+  border-bottom-right-radius: 6px;
+}
+
+/* Mensajes recibidos (alineados a la izquierda) */
+.msg-received {
+  align-self: flex-start;
+  background: #f1f3f5; /* gris muy claro */
+  color: #111;         /* texto oscuro - legible */
+  border-bottom-left-radius: 6px;
+}
+
+/* Contenido de texto (ocupa espacio restante) */
+.msg-text {
+  margin: 0;
+  line-height: 1.3;
+  color: inherit; /* hereda color del contenedor (.msg-sent/.msg-received) */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  flex: 1 1 auto;
+  word-break: break-word;
+}
+
+/* Hora: no-op que queda a la derecha de la burbuja */
+.msg-time {
+  font-size: 0.7rem;
+  opacity: 0.85;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  align-self: flex-end;
+  margin-left: 0.25rem;
+}
+
+/* Color de la hora según tipo de mensaje */
+.msg-sent .msg-time {
+  color: rgba(255,255,255,0.85);
+}
+.msg-received .msg-time {
+  color: rgba(0,0,0,0.55);
+}
+
+/* Imagen dentro del mensaje: que no rompa la fila */
+.msg-img {
+  display: block;
+  max-width: 220px;
+  max-height: 220px;
+  border-radius: 8px;
+  margin-left: 0;
+  object-fit: cover;
+  /* Para mantener consistencia si hay imagen + texto, permitimos que la imagen ocupe su propio "bloque" interno */
+}
+
+/* Si la burbuja contiene SOLO imagen (sin .msg-text), mostrar la hora debajo para mejor legibilidad */
+.msg:only-child .msg-img + .msg-time {
+  display: block;
+  margin-top: 0.4rem;
+}
+
+/* Ajustes del input */
+.chatroom-inputarea {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  align-items: center;
+  border-top: 1px solid rgba(0,0,0,0.06);
+  background: #fff;
+}
+
+/* Botón enviar */
+.send-btn {
+  background: #1976d2;
+  color: #fff;
+  border: none;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Ajustes móviles */
+@media (max-width: 600px) {
+  .msg { max-width: 85%; }
+  .msg-img { max-width: 160px; max-height: 160px; }
+}
 .chatroom-header {
   padding: 15px;
   background: #2563eb;

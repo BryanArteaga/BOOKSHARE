@@ -11,6 +11,7 @@ import Login from './pages/Login/Login';
 import Registro from './pages/Registro/Registro';
 import RecuperarPassword from './pages/RecuperarPassword/RecuperarPassword';
 import EstablecerNuevaPassword from './pages/EstablecerNuevaPassword/EstablecerNuevaPassword';
+import SolicitudesPage from './pages/SolicitudesPage/SolicitudesPage';
 import './App.css';
 
 function App() {
@@ -31,6 +32,7 @@ function App() {
         <Route path="/publicar" element={<PublicarLibroPage />} />
         <Route path="/libro/:id" element={<VerLibroPage />} />
         <Route path="/chat" element={<ChatListPage />} />
+        <Route path="/solicitudes" element={<SolicitudesPage />} />
       </Route>
     </Routes>
   );

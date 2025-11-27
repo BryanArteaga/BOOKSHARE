@@ -1,10 +1,11 @@
 import express from 'express';
 import {
   crearIntercambio,
-  obtenerIntercambios,
+  obtenerSolicitudesEnviadas,
+  obtenerSolicitudesRecibidas,
   obtenerIntercambioPorId,
   actualizarEstadoIntercambio,
-  eliminarIntercambio,
+  cancelarIntercambio
 } from '../controllers/intercambioController.js';
 import { verifySupabaseToken } from '../middlewares/authMiddleware.js';
 import { validateBody } from '../middlewares/validateBody.js';
@@ -12,11 +13,14 @@ import { intercambioSchema } from '../schemas/intercambioSchema.js';
 
 const router = express.Router();
 
-// Rutas principales del recurso intercambio
-router.post('/', verifySupabaseToken, validateBody(intercambioSchema),crearIntercambio);
-router.get('/', obtenerIntercambios);
-router.get('/:id', obtenerIntercambioPorId);
+router.post('/', verifySupabaseToken, validateBody(intercambioSchema), crearIntercambio);
+
+router.get('/enviadas', verifySupabaseToken, obtenerSolicitudesEnviadas);
+router.get('/recibidas', verifySupabaseToken, obtenerSolicitudesRecibidas);
+
+router.get('/:id', verifySupabaseToken, obtenerIntercambioPorId);
+
 router.put('/:id', verifySupabaseToken, actualizarEstadoIntercambio);
-router.delete('/:id', verifySupabaseToken, eliminarIntercambio);
+router.post('/:id/cancelar', verifySupabaseToken, cancelarIntercambio);
 
 export default router;

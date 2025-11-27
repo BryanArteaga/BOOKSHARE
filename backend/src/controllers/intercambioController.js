@@ -1,6 +1,3 @@
-// Importa tu chatController si lo tienes como función
-import { crearChat } from './chatController.js';
-
 export const crearIntercambio = async (req, res) => {
   const supabase = req.supabase;
   try {

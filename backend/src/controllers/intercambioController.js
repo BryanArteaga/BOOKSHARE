@@ -1,8 +1,36 @@
+// Importa tu chatController si lo tienes como función
+import { crearChat } from './chatController.js';
 
 export const crearIntercambio = async (req, res) => {
   const supabase = req.supabase;
   try {
     const { id_usuario_solicitante, id_usuario_duenio, id_libro, comentario_final } = req.body;
+
+    if (id_usuario_solicitante === id_usuario_duenio) {
+      return res.status(400).json({ error: "No puedes solicitar tu propio libro." });
+    }
+
+    const { data: libro, error: libroError } = await supabase
+      .from('libro')
+      .select('disponible')
+      .eq('id_libro', id_libro)
+      .single();
+    if (libroError) throw libroError;
+    if (!libro || !libro.disponible) {
+      return res.status(400).json({ error: "El libro no está disponible para intercambio." });
+    }
+
+    const { data: existente, error: checkError } = await supabase
+      .from('intercambio')
+      .select('id_intercambio')
+      .eq('id_usuario_solicitante', id_usuario_solicitante)
+      .eq('id_libro', id_libro)
+      .eq('estado', 'pendiente')
+      .maybeSingle();
+    if (checkError) throw checkError;
+    if (existente) {
+      return res.status(400).json({ error: 'Ya tienes una solicitud pendiente para este libro.' });
+    }
 
     const { data, error } = await supabase
       .from('intercambio')
@@ -12,6 +40,7 @@ export const crearIntercambio = async (req, res) => {
         id_libro,
         comentario_final,
         estado: "pendiente",
+        fecha_solicitud: new Date()
       }])
       .select();
 
@@ -23,36 +52,21 @@ export const crearIntercambio = async (req, res) => {
   }
 };
 
-export const obtenerIntercambios = async (req, res) => {
+export const obtenerSolicitudesEnviadas = async (req, res) => {
   const supabase = req.supabase;
+  const { usuario } = req.query;
+
   try {
-    const { usuario, titulo } = req.query;
-
-    if (!usuario) {
-      return res.status(400).json({ error: 'Debe especificar el id del usuario.' });
-    }
-
-    let { data, error } = await supabase
+    const { data, error } = await supabase
       .from('intercambio')
       .select(`
-        id_intercambio,
-        estado,
-        fecha_solicitud,
-        comentario_final,
-        libro:libro!intercambio_id_libro_fkey(titulo, autor),
-        usuario_solicitante:usuario!intercambio_id_usuario_solicitante_fkey(nombre, apellido),
-        usuario_duenio:usuario!intercambio_id_usuario_duenio_fkey(nombre, apellido)
+        *,
+        libro:libro!intercambio_id_libro_fkey(titulo, autor, disponible)
       `)
-      .or(`id_usuario_solicitante.eq.${usuario},id_usuario_duenio.eq.${usuario}`)
+      .eq('id_usuario_solicitante', usuario)
       .order('fecha_solicitud', { ascending: false });
 
     if (error) throw error;
-
-    if (titulo) {
-      data = data.filter((i) =>
-        i.libro.titulo.toLowerCase().includes(titulo.toLowerCase())
-      );
-    }
 
     res.json(data);
   } catch (error) {
@@ -78,15 +92,74 @@ export const obtenerIntercambioPorId = async (req, res) => {
   }
 };
 
+export const obtenerSolicitudesRecibidas = async (req, res) => {
+  const supabase = req.supabase;
+  const { usuario } = req.query;
+
+  try {
+    const { data, error } = await supabase
+      .from('intercambio')
+      .select(`
+        *,
+        libro:libro!intercambio_id_libro_fkey(titulo, autor, disponible),
+        solicitante:usuario!intercambio_id_usuario_solicitante_fkey(nombre, apellido)
+      `)
+      .eq('id_usuario_duenio', usuario)
+      .order('fecha_solicitud', { ascending: false });
+
+    if (error) throw error;
+
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
 export const actualizarEstadoIntercambio = async (req, res) => {
   const supabase = req.supabase;
+  const { id } = req.params;
+  const { estado } = req.body;
+
   try {
-    const { id } = req.params;
-    const { estado, comentario_final } = req.body;
+    const { data: intercambio, error: getError } = await supabase
+      .from('intercambio')
+      .select('*')
+      .eq('id_intercambio', id)
+      .single();
+    if (getError) throw getError;
+
+    if (req.user.id !== intercambio.id_usuario_duenio) {
+      return res.status(403).json({ error: "No autorizado para modificar esta solicitud." });
+    }
+
+    if (!["aceptada", "rechazada"].includes(estado)) {
+      return res.status(400).json({ error: "Estado inválido." });
+    }
+
+    if (estado === "aceptada") {
+      await supabase
+        .from('libro')
+        .update({ disponible: false })
+        .eq('id_libro', intercambio.id_libro);
+
+      const { data: chatExistente } = await supabase
+        .from("chat")
+        .select("*")
+        .or(
+          `and(id_usuario_1.eq.${intercambio.id_usuario_solicitante},id_usuario_2.eq.${intercambio.id_usuario_duenio}),and(id_usuario_1.eq.${intercambio.id_usuario_duenio},id_usuario_2.eq.${intercambio.id_usuario_solicitante})`
+        )
+        .maybeSingle();
+
+      if (!chatExistente) {
+        await supabase
+          .from("chat")
+          .insert([{ id_usuario_1: intercambio.id_usuario_solicitante, id_usuario_2: intercambio.id_usuario_duenio }]);
+      }
+    }
 
     const { data, error } = await supabase
       .from('intercambio')
-      .update({ estado, comentario_final })
+      .update({ estado })
       .eq('id_intercambio', id)
       .select();
 
@@ -97,18 +170,34 @@ export const actualizarEstadoIntercambio = async (req, res) => {
   }
 };
 
-export const eliminarIntercambio = async (req, res) => {
+export const cancelarIntercambio = async (req, res) => {
   const supabase = req.supabase;
-  try {
-    const { id } = req.params;
+  const { id } = req.params;
 
-    const { error } = await supabase
+  try {
+    const { data: intercambio, error: getError } = await supabase
       .from('intercambio')
-      .delete()
-      .eq('id_intercambio', id);
+      .select('*')
+      .eq('id_intercambio', id)
+      .single();
+    if (getError) throw getError;
+
+    if (req.user.id !== intercambio.id_usuario_solicitante) {
+      return res.status(403).json({ error: "No autorizado para cancelar esta solicitud." });
+    }
+
+    if (intercambio.estado !== "pendiente") {
+      return res.status(400).json({ error: "Solo se pueden cancelar solicitudes pendientes." });
+    }
+
+    const { data, error } = await supabase
+      .from('intercambio')
+      .update({ estado: "cancelada" })
+      .eq('id_intercambio', id)
+      .select();
 
     if (error) throw error;
-    res.json({ message: 'Intercambio eliminado correctamente' });
+    res.json({ message: "Solicitud cancelada correctamente", data: data[0] });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

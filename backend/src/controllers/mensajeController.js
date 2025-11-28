@@ -172,52 +172,101 @@ export const eliminarMensaje = async (req, res) => {
   }
 };
 
-// mensajeController.js - ACTUALIZAR
-
 export const enviarPropuesta = async (req, res) => {
   const supabase = req.supabase;
   const { chatId } = req.params;
-  const { tipo_propuesta, id_intercambio } = req.body; // 'intercambio' o 'prestamo'
+  const { tipo_propuesta, id_intercambio } = req.body;
   const userId = req.user.id;
 
   try {
-    // Verificar que el usuario es el dueño del libro
+    console.log("📊 enviarPropuesta - Datos recibidos:", {
+      chatId,
+      tipo_propuesta,
+      id_intercambio,
+      userId
+    });
+
+    // ✅ PASO 1: Obtener el intercambio
     const { data: intercambio, error: intErr } = await supabase
       .from('intercambio')
-      .select('*, libro:libro!intercambio_id_libro_fkey(id_usuario)')
+      .select('*')
       .eq('id_intercambio', id_intercambio)
       .single();
 
-    if (intErr) throw intErr;
-    if (!intercambio) throw new Error('Intercambio no encontrado');
+    console.log("📊 Intercambio encontrado:", intercambio);
+
+    if (intErr) {
+      console.error("❌ Error consultando intercambio:", intErr);
+      throw intErr;
+    }
     
-    if (String(intercambio.libro.id_usuario) !== String(userId)) {
-      return res.status(403).json({ error: 'Solo el dueño puede proponer' });
+    if (!intercambio) {
+      throw new Error('Intercambio no encontrado');
     }
 
-    // Crear mensaje especial
+    // ✅ PASO 2: Obtener el libro por separado
+    const { data: libro, error: libroErr } = await supabase
+      .from('libro')
+      .select('id_libro, titulo, id_usuario')
+      .eq('id_libro', intercambio.id_libro)
+      .maybeSingle(); // 👈 CAMBIO: maybeSingle() en vez de single()
+
+    console.log("📊 Libro encontrado:", libro);
+
+    // ✅ Si el libro no existe, usar un texto genérico
+    let tituloLibro = "el libro solicitado";
+    if (libro) {
+      tituloLibro = libro.titulo;
+    } else {
+      console.warn("⚠️ El libro no existe en la BD, usando texto genérico");
+    }
+    
+    // ✅ Solo el solicitante puede proponer
+    if (String(intercambio.id_usuario_solicitante) !== String(userId)) {
+      return res.status(403).json({ error: 'Solo el solicitante puede proponer' });
+    }
+
+    // ✅ Verificar que el intercambio esté aceptado
+    if (intercambio.estado !== 'aceptada') {
+      return res.status(400).json({ 
+        error: 'El intercambio debe estar aceptado primero',
+        estado_actual: intercambio.estado
+      });
+    }
+
+    // ✅ Crear mensaje especial
+    const mensajeTexto = tipo_propuesta === 'intercambio' 
+      ? `🔄 Propone intercambiar: ${tituloLibro}`
+      : `📤 Propone préstamo de: ${tituloLibro}`;
+
+    console.log("📨 Creando mensaje:", mensajeTexto);
+
     const { data, error } = await supabase
       .from("mensaje")
       .insert([{
         id_chat: chatId,
         id_usuario: userId,
-        contenido: tipo_propuesta === 'intercambio' 
-          ? '📦 Te propongo intercambiar este libro'
-          : '📤 Te propongo prestarte este libro',
-        tipo_mensaje: 'propuesta', // 👈 NUEVO campo
-        metadata: JSON.stringify({ // 👈 NUEVO campo
+        contenido: mensajeTexto,
+        tipo_mensaje: 'propuesta',
+        metadata: {
           tipo_propuesta,
           id_intercambio,
           estado: 'pendiente'
-        })
+        }
       }])
       .select()
       .single();
 
-    if (error) throw error;
+    if (error) {
+      console.error("❌ Error insertando mensaje:", error);
+      throw error;
+    }
+
+    console.log("✅ Propuesta enviada exitosamente:", data);
 
     res.json(data);
   } catch (err) {
+    console.error("❌ Error en enviarPropuesta:", err);
     res.status(500).json({ error: err.message });
   }
 };
@@ -239,10 +288,10 @@ export const responderPropuesta = async (req, res) => {
     if (msgErr) throw msgErr;
     if (!mensaje) throw new Error('Mensaje no encontrado');
 
-    const metadata = JSON.parse(mensaje.metadata || '{}');
+    const metadata = mensaje.metadata || {};
     const { tipo_propuesta, id_intercambio } = metadata;
 
-    // Verificar que quien responde es el solicitante
+    // Obtener intercambio
     const { data: intercambio, error: intErr } = await supabase
       .from('intercambio')
       .select('*')
@@ -250,14 +299,16 @@ export const responderPropuesta = async (req, res) => {
       .single();
 
     if (intErr) throw intErr;
-    if (String(intercambio.id_usuario_solicitante) !== String(userId)) {
-      return res.status(403).json({ error: 'No autorizado' });
+
+    // ✅ Verificar que quien responde es el DUEÑO
+    if (String(intercambio.id_usuario_duenio) !== String(userId)) {
+      return res.status(403).json({ error: 'Solo el dueño puede responder' });
     }
 
     if (respuesta === 'aceptada') {
-      // ACTUALIZAR LIBRO según tipo
+      // ✅ ACTUALIZAR LIBRO según tipo
       if (tipo_propuesta === 'intercambio') {
-        // Cambiar dueño
+        // 🔄 INTERCAMBIO: Cambiar dueño
         await supabase
           .from('libro')
           .update({ 
@@ -266,14 +317,14 @@ export const responderPropuesta = async (req, res) => {
           })
           .eq('id_libro', intercambio.id_libro);
       } else {
-        // Solo marcar no disponible (préstamo)
+        // 📤 PRÉSTAMO: Solo marcar no disponible (dueño no cambia)
         await supabase
           .from('libro')
           .update({ disponible: false })
           .eq('id_libro', intercambio.id_libro);
       }
 
-      // ACTUALIZAR INTERCAMBIO
+      // ✅ ACTUALIZAR INTERCAMBIO
       await supabase
         .from('intercambio')
         .update({ 
@@ -283,32 +334,46 @@ export const responderPropuesta = async (req, res) => {
         .eq('id_intercambio', id_intercambio);
 
     } else {
-      // CANCELAR
+      // ❌ RECHAZAR: Cancelar intercambio
       await supabase
         .from('intercambio')
-        .update({ estado: 'cancelada' })
+        .update({ estado: 'rechazada' })
         .eq('id_intercambio', id_intercambio);
 
+      // Libro vuelve a estar disponible
       await supabase
         .from('libro')
         .update({ disponible: true })
         .eq('id_libro', intercambio.id_libro);
     }
 
-    // ACTUALIZAR METADATA DEL MENSAJE
-    await supabase
+    // ✅ ACTUALIZAR METADATA DEL MENSAJE (con JSONB correcto)
+    const updatedMetadata = {
+      ...metadata,
+      estado: respuesta
+    };
+
+    const { error: updateErr } = await supabase
       .from('mensaje')
       .update({ 
-        metadata: JSON.stringify({
-          ...metadata,
-          estado: respuesta
-        })
+        metadata: updatedMetadata
       })
       .eq('id_mensaje', id_mensaje);
 
-    res.json({ message: 'Respuesta procesada exitosamente' });
+    if (updateErr) {
+      console.error("Error actualizando metadata:", updateErr);
+    }
+
+    console.log("✅ Metadata actualizada:", updatedMetadata);
+
+    res.json({ 
+      message: 'Respuesta procesada exitosamente',
+      tipo_propuesta,
+      respuesta
+    });
 
   } catch (err) {
+    console.error("Error respondiendo propuesta:", err);
     res.status(500).json({ error: err.message });
   }
 };

@@ -5,7 +5,6 @@ import StarRating from "../../components/StarRating/StarRating";
 import { getBookById } from "../../api/books";
 import { crearSolicitudIntercambio } from "../../api/intercambio";
 import { getUserProfile } from "../../api/user";
-import ComentariosPreview from "../Comentarios/ComentariosPreview";
 import SolicitudMensajeModal from "../../components/SolicitudMensajeModal/SolicitudMensajeModal";
 import PantallaDeCarga from "../../components/PantallaCarga/PantallaDeCarga";
 import "./VerLibroPage.css";
@@ -198,26 +197,6 @@ const VerLibroPage: React.FC = () => {
                 Este libro no está disponible
               </p>
             )}
-
-            <div className="libro-comentarios-section">
-              <h3 style={{ margin: "0 0 1rem 0", color: "#222" }}>
-                Comentarios
-              </h3>
-              <ComentariosPreview idLibro={libro.id_libro} />
-              <div style={{ marginTop: "1rem" }}>
-                <a
-                  href={`/libro/${libro.id_libro}/comentarios`}
-                  className="chat-btn"
-                  style={{
-                    display: "inline-block",
-                    fontSize: "0.9rem",
-                    padding: "0.6rem 1.2rem",
-                  }}
-                >
-                  Ver todos
-                </a>
-              </div>
-            </div>
           </div>
         </div>
       </div>

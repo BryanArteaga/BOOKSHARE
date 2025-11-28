@@ -58,26 +58,24 @@ export const crearIntercambio = async (req, res) => {
 };
 
 export const obtenerSolicitudesEnviadas = async (req, res) => {
-  const supabase = req.supabase;
-  const { usuario } = req.query;
-
+  const supabase = req.supabase
+  const { usuario } = req.query
   try {
     const { data, error } = await supabase
-      .from('intercambio')
+      .from("intercambio")
       .select(`
         *,
         libro:libro!intercambio_id_libro_fkey(titulo, autor, disponible)
       `)
-      .eq('id_usuario_solicitante', usuario)
-      .order('fecha_solicitud', { ascending: false });
+      .eq("id_usuario_solicitante", usuario)
+      .order("fecha_solicitud", { ascending: false })
 
-    if (error) throw error;
-
-    res.json(data);
+    if (error) throw error
+    res.json(data)
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: error.message })
   }
-};
+}
 
 export const obtenerIntercambioPorId = async (req, res) => {
   const supabase = req.supabase;
@@ -98,27 +96,25 @@ export const obtenerIntercambioPorId = async (req, res) => {
 };
 
 export const obtenerSolicitudesRecibidas = async (req, res) => {
-  const supabase = req.supabase;
-  const { usuario } = req.query;
-
+  const supabase = req.supabase
+  const { usuario } = req.query
   try {
     const { data, error } = await supabase
-      .from('intercambio')
+      .from("intercambio")
       .select(`
         *,
         libro:libro!intercambio_id_libro_fkey(titulo, autor, disponible),
         solicitante:usuario!intercambio_id_usuario_solicitante_fkey(nombre, apellido)
       `)
-      .eq('id_usuario_duenio', usuario)
-      .order('fecha_solicitud', { ascending: false });
+      .eq("id_usuario_duenio", usuario)
+      .order("fecha_solicitud", { ascending: false })
 
-    if (error) throw error;
-
-    res.json(data);
+    if (error) throw error
+    res.json(data)
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: error.message })
   }
-};
+}
 
 export const actualizarEstadoIntercambio = async (req, res) => {
   const supabase = req.supabase;
@@ -343,53 +339,105 @@ export const devolverPrestamo = async (req, res) => {
 };
 
 export const obtenerIntercambiosCompletados = async (req, res) => {
-  const supabase = req.supabase;
-  const { userId } = req.params;
+  const { createClient } = await import("@supabase/supabase-js")
+  const supabase = req.supabase
+  const { userId } = req.params
+
+  console.log("[v0] Obteniendo intercambios completados para userId:", userId)
 
   try {
-    const { data, error } = await supabase
-      .from('intercambio')
-      .select(`
-        *,
-        libro:libro!intercambio_id_libro_fkey(titulo, autor, foto_url),
-        usuario_duenio:usuario!intercambio_id_usuario_duenio_fkey(id_usuario, nombre, apellido),
-        usuario_solicitante:usuario!intercambio_id_usuario_solicitante_fkey(id_usuario, nombre, apellido),
-        calificaciones:calificacion(
-          id_calificacion,
-          id_usuario_calificador,
-          puntaje,
-          comentario
-        )
-      `)
-      .eq('estado', 'completada')
+    const supabaseService = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
+
+    const { data: intercambiosData, error: intercambiosError } = await supabase
+      .from("intercambio")
+      .select("*")
+      .eq("estado", "completada")
       .or(`id_usuario_duenio.eq.${userId},id_usuario_solicitante.eq.${userId}`)
-      .order('fecha_solicitud', { ascending: false });
+      .order("fecha_solicitud", { ascending: false })
 
-    if (error) throw error;
+    if (intercambiosError) {
+      console.error("[v0] Error en query de intercambios:", intercambiosError)
+      throw intercambiosError
+    }
 
-    const intercambios = data.map(intercambio => {
-      const esDuenio = String(intercambio.id_usuario_duenio) === String(userId);
-      const otraPersona = esDuenio 
-        ? intercambio.usuario_solicitante 
-        : intercambio.usuario_duenio;
-      const yaCalifique = intercambio.calificaciones?.some(
-        cal => String(cal.id_usuario_calificador) === String(userId)
-      );
+    console.log("[v0] Intercambios base recibidos:", intercambiosData.length)
 
-      return {
-        ...intercambio,
-        otraPersona,
-        yaCalifique,
-        puedeCalificar: !yaCalifique
-      };
-    });
+    const intercambiosEnriquecidos = await Promise.all(
+      intercambiosData.map(async (intercambio) => {
+        const { data: libro, error: libroError } = await supabaseService
+          .from("libro")
+          .select("id_libro, titulo, autor, foto_url")
+          .eq("id_libro", intercambio.id_libro)
+          .single()
 
-    res.json(intercambios);
+        if (libroError) {
+          console.error("[v0] Error obteniendo libro:", libroError)
+        }
+
+        const { data: usuarioDuenio, error: duenioError } = await supabaseService
+          .from("usuario")
+          .select("id_usuario, nombre, apellido")
+          .eq("id_usuario", intercambio.id_usuario_duenio)
+          .single()
+
+        if (duenioError) {
+          console.error("[v0] Error obteniendo usuario dueño:", duenioError)
+        }
+
+        const { data: usuarioSolicitante, error: solicitanteError } = await supabaseService
+          .from("usuario")
+          .select("id_usuario, nombre, apellido")
+          .eq("id_usuario", intercambio.id_usuario_solicitante)
+          .single()
+
+        if (solicitanteError) {
+          console.error("[v0] Error obteniendo usuario solicitante:", solicitanteError)
+        }
+
+        const { data: calificaciones, error: calificacionesError } = await supabaseService
+          .from("calificacion")
+          .select("id_calificacion, id_usuario_calificador, puntaje, comentario")
+          .eq("id_intercambio", intercambio.id_intercambio)
+
+        if (calificacionesError) {
+          console.error("[v0] Error obteniendo calificaciones:", calificacionesError)
+        }
+
+        const esDuenio = String(intercambio.id_usuario_duenio) === String(userId)
+        const otraPersona = esDuenio ? usuarioSolicitante : usuarioDuenio
+
+        const yaCalifique = calificaciones?.some((cal) => String(cal.id_usuario_calificador) === String(userId))
+
+        return {
+          ...intercambio,
+          libro: libro || {
+            id_libro: intercambio.id_libro,
+            titulo: "Libro no disponible",
+            autor: "Desconocido",
+            foto_url: null,
+          },
+          usuario_duenio: usuarioDuenio,
+          usuario_solicitante: usuarioSolicitante,
+          calificaciones: calificaciones || [],
+          otraPersona: otraPersona || {
+            id_usuario: "desconocido",
+            nombre: "Usuario",
+            apellido: "Desconocido",
+          },
+          yaCalifique,
+          puedeCalificar: !yaCalifique && !!otraPersona,
+        }
+      }),
+    )
+
+    console.log("[v0] Intercambios enriquecidos:", intercambiosEnriquecidos.length)
+
+    res.json(intercambiosEnriquecidos)
   } catch (error) {
-    console.error('Error al obtener intercambios completados:', error);
-    res.status(500).json({ error: error.message });
+    console.error("Error al obtener intercambios completados:", error)
+    res.status(500).json({ error: error.message })
   }
-};
+}
 
 export const verificarPuedeCalificar = async (req, res) => {
   const supabase = req.supabase;

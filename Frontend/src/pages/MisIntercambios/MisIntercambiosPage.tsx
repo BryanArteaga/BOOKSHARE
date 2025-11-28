@@ -129,77 +129,78 @@ const MisIntercambiosPage: React.FC = () => {
           </div>
         ) : (
           <div className="intercambios-grid">
-            {intercambios.map((intercambio) => (
-              <div
-                key={intercambio.id_intercambio}
-                className="intercambio-card"
-              >
-                <div className="card-image-container">
-                  {intercambio.libro.foto_url ? (
-                    <img
-                      src={intercambio.libro.foto_url}
-                      alt={intercambio.libro.titulo}
-                      className="card-image"
-                    />
-                  ) : (
-                    <div className="card-image-placeholder">📖</div>
-                  )}
-                  <span className="card-badge">
-                    {getTipoIcono(intercambio.tipo_transaccion)}{" "}
-                    {getTipoTexto(intercambio.tipo_transaccion)}
-                  </span>
-                </div>
+{intercambios.map((intercambio) => (
+  <div key={intercambio.id_intercambio} className="intercambio-card">
+    <div className="card-image-container">
+      {/* ✅ Validar que libro y foto_url existan */}
+      {intercambio.libro?.foto_url ? (
+        <img
+          src={intercambio.libro.foto_url}
+          alt={intercambio.libro.titulo || "Libro"}
+          className="card-image"
+        />
+      ) : (
+        <div className="card-image-placeholder">📖</div>
+      )}
+      <span className="card-badge">
+        {getTipoIcono(intercambio.tipo_transaccion)}{" "}
+        {getTipoTexto(intercambio.tipo_transaccion)}
+      </span>
+    </div>
 
-                <div className="card-content">
-                  <h3 className="card-titulo">{intercambio.libro.titulo}</h3>
-                  <p className="card-autor">{intercambio.libro.autor}</p>
+    <div className="card-content">
+      {/* ✅ Validar que libro exista */}
+      <h3 className="card-titulo">
+        {intercambio.libro?.titulo || "Libro no disponible"}
+      </h3>
+      <p className="card-autor">
+        {intercambio.libro?.autor || "Autor desconocido"}
+      </p>
 
-                  <div className="card-info">
-                    <div className="info-item">
-                      <span className="info-label">Con:</span>
-                      <span className="info-value">
-                        {intercambio.otraPersona.nombre}{" "}
-                        {intercambio.otraPersona.apellido}
-                      </span>
-                    </div>
-                    <div className="info-item">
-                      <span className="info-label">Fecha:</span>
-                      <span className="info-value">
-                        {formatFecha(intercambio.fecha_solicitud)}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="card-actions">
-                    {intercambio.puedeCalificar ? (
-                      <button
-                        onClick={() => setModalCalificar(intercambio)}
-                        className="btn-calificar"
-                      >
-                        ⭐ Calificar a {intercambio.otraPersona.nombre}
-                      </button>
-                    ) : (
-                      <div className="ya-calificado">
-                        <span>✓</span> Ya calificaste este intercambio
-                      </div>
-                    )}
+      <div className="card-info">
+        <div className="info-item">
+          <span className="info-label">Con:</span>
+          <span className="info-value">
+            {intercambio.otraPersona.nombre}{" "}
+            {intercambio.otraPersona.apellido}
+          </span>
+        </div>
+        <div className="info-item">
+          <span className="info-label">Fecha:</span>
+          <span className="info-value">
+            {formatFecha(intercambio.fecha_solicitud)}
+          </span>
+        </div>
+      </div>
 
-                    {intercambio.tipo_transaccion === "prestamo" &&
-                      intercambio.estado === "completada" &&
-                      String(intercambio.id_usuario_duenio) ===
-                        String(userId) && (
-                        <button
-                          onClick={() =>
-                            handleDevolver(intercambio.id_intercambio)
-                          }
-                          className="btn-devolver"
-                        >
-                          ✓ Marcar como devuelto
-                        </button>
-                      )}
-                  </div>
-                </div>
-              </div>
-            ))}
+      <div className="card-actions">
+        {intercambio.puedeCalificar ? (
+          <button
+            onClick={() => setModalCalificar(intercambio)}
+            className="btn-calificar"
+          >
+            ⭐ Calificar a {intercambio.otraPersona.nombre}
+          </button>
+        ) : (
+          <div className="ya-calificado">
+            <span>✓</span> Ya calificaste este intercambio
+          </div>
+        )}
+
+        {intercambio.tipo_transaccion === "prestamo" &&
+          intercambio.estado === "completada" &&
+          String(intercambio.id_usuario_duenio) === String(userId) && (
+            <button
+              onClick={() => handleDevolver(intercambio.id_intercambio)}
+              className="btn-devolver"
+            >
+              ✓ Marcar como devuelto
+            </button>
+          )}
+      </div>
+    </div>
+  </div>
+))}
           </div>
         )}
       </div>

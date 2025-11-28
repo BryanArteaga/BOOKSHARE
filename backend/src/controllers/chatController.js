@@ -256,7 +256,7 @@ export const obtenerChatPorId = async (req, res) => {
 
     const { data: mensajes, error: msgError } = await supabase
       .from("mensaje")
-      .select("id_mensaje, id_usuario, contenido, enviado_en, leido")
+      .select("id_mensaje, id_usuario, contenido, enviado_en, leido, tipo_mensaje, metadata")
       .eq("id_chat", id_chat)
       .order("enviado_en", { ascending: true });
     if (msgError) throw msgError;
@@ -265,16 +265,50 @@ export const obtenerChatPorId = async (req, res) => {
       id: m.id_mensaje || m.id,
       senderId: m.id_usuario,
       text: m.contenido,
-      imageUrl: undefined,
       created_at: m.enviado_en,
       leido: m.leido,
+      tipo_mensaje: m.tipo_mensaje || "texto",
+      metadata: m.metadata,
     }));
+
+    // ✅ CORREGIDO: Buscar intercambio entre estos dos usuarios
+    const { data: intercambios, error: intError } = await supabase
+      .from("intercambio")
+      .select("id_intercambio, id_usuario_duenio, id_usuario_solicitante, id_libro, estado, tipo_transaccion")
+      .or(`and(id_usuario_duenio.eq.${chat.id_usuario_1},id_usuario_solicitante.eq.${chat.id_usuario_2}),and(id_usuario_duenio.eq.${chat.id_usuario_2},id_usuario_solicitante.eq.${chat.id_usuario_1})`)
+      .in('estado', ['aceptada', 'completada'])
+      .order('fecha_solicitud', { ascending: false })
+      .limit(1);
+
+    if (intError) {
+      console.error("Error buscando intercambio:", intError);
+    }
+
+    const intercambio = intercambios && intercambios.length > 0 ? intercambios[0] : null;
+
+    // ✅ Determinar roles
+    const esSolicitante = intercambio ? String(intercambio.id_usuario_solicitante) === String(userId) : false;
+    const esDuenio = intercambio ? String(intercambio.id_usuario_duenio) === String(userId) : false;
+
+    console.log("📊 DEBUG CHAT:", {
+      userId,
+      chat_usuarios: { u1: chat.id_usuario_1, u2: chat.id_usuario_2 },
+      intercambio_encontrado: !!intercambio,
+      intercambio_id: intercambio?.id_intercambio,
+      estado: intercambio?.estado,
+      esSolicitante,
+      esDuenio
+    });
 
     res.set("Cache-Control", "no-store");
     res.json({
       mensajes: mappedMensajes,
       mi_id: String(userId),
       otro_usuario_nombre: otherUserName,
+      id_intercambio: intercambio?.id_intercambio || null,
+      es_solicitante: esSolicitante, // ✅ NUEVO
+      es_duenio: esDuenio,
+      estado_intercambio: intercambio?.estado || null,
       chat: {
         ...chat,
         usuario_1: usersMap[chat.id_usuario_1] || null,

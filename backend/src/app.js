@@ -8,19 +8,22 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
+app.use(cors({
+  origin: "*",
+  methods: "GET,POST,PUT,DELETE,PATCH",
+  credentials: true
+}));
+
 
 app.use(express.json());
 
-//todas las rutas
 app.use('/api', router);
 app.get('/', (req, res) => res.send('Servidor Express activo'));
 
 if (process.env.NODE_ENV !== 'test') {
     const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => {
-        console.log(`Servidor corriendo en http://localhost:${PORT}`);
-
+        console.log(`Servidor corriendo servidor:${PORT}`);
         iniciarRealtime();
     });
 }

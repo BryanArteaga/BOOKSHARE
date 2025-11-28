@@ -36,9 +36,14 @@ const ComentarioForm: React.FC<Props> = ({
       setContenido("");
       setPuntaje(0);
       onCommentAdded();
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error(e);
-      setError(e?.message || "Error al enviar comentario");
+
+      if (e instanceof Error) {
+        setError(e.message);
+      } else {
+        setError("Error al enviar comentario");
+      }
     } finally {
       setLoading(false);
     }

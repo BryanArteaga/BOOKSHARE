@@ -9,12 +9,10 @@ export const iniciarRealtime = () => {
     }
   });
 
-  // Broadcast de mensajes
   canal.on("broadcast", { event: "nuevo-mensaje" }, (payload) => {
     console.log("Broadcast recibido (mensaje):", payload);
   });
 
-  // Broadcast de notificaciones
   canal.on("broadcast", { event: "nueva-notificacion" }, (payload) => {
     console.log("Broadcast recibido (notificacion):", payload);
   });

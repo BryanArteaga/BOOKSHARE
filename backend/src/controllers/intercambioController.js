@@ -6,7 +6,7 @@ export const crearIntercambio = async (req, res) => {
       id_usuario_duenio, 
       id_libro, 
       comentario_final,
-      tipo_transaccion = 'intercambio' // 👈 NUEVO: valor por defecto
+      tipo_transaccion = 'intercambio'
     } = req.body;
 
     if (id_usuario_solicitante === id_usuario_duenio) {
@@ -35,7 +35,6 @@ export const crearIntercambio = async (req, res) => {
       return res.status(400).json({ error: 'Ya tienes una solicitud pendiente para este libro.' });
     }
 
-    // 👇 ACTUALIZADO: incluir tipo_transaccion
     const { data, error } = await supabase
       .from('intercambio')
       .insert([{
@@ -43,7 +42,7 @@ export const crearIntercambio = async (req, res) => {
         id_usuario_duenio,
         id_libro,
         comentario_final,
-        tipo_transaccion, // 👈 NUEVO
+        tipo_transaccion,
         estado: "pendiente",
         fecha_solicitud: new Date()
       }])
@@ -141,14 +140,12 @@ export const actualizarEstadoIntercambio = async (req, res) => {
     let createdChat = null;
 
     if (estado === "aceptada") {
-      // 👇 SOLO marcar como no disponible (no cambiar dueño aún)
       const { error: updLibroErr } = await supabase
         .from('libro')
         .update({ disponible: false })
         .eq('id_libro', intercambio.id_libro);
       if (updLibroErr) throw updLibroErr;
 
-      // Crear o buscar chat
       const { data: chatExistente, error: chatExistErr } = await supabase
         .from("chat")
         .select("id_chat, id_usuario_1, id_usuario_2")
@@ -206,8 +203,6 @@ export const completarIntercambio = async (req, res) => {
       .single();
     if (getError) throw getError;
     if (!intercambio) return res.status(404).json({ error: "Intercambio no encontrado." });
-
-    // Solo el dueño original puede completar
     if (req.user.id !== intercambio.id_usuario_duenio) {
       return res.status(403).json({ error: "No autorizado." });
     }
@@ -216,22 +211,18 @@ export const completarIntercambio = async (req, res) => {
       return res.status(400).json({ error: "Solo se pueden completar intercambios aceptados." });
     }
 
-    // 👇 LÓGICA SEGÚN TIPO
     if (intercambio.tipo_transaccion === 'intercambio') {
-      // INTERCAMBIO: cambiar dueño del libro
       const { error: cambiarDuenioErr } = await supabase
         .from('libro')
         .update({ 
           id_usuario: intercambio.id_usuario_solicitante,
-          disponible: false // El nuevo dueño decide cuándo publicarlo
+          disponible: false
         })
         .eq('id_libro', intercambio.id_libro);
       
       if (cambiarDuenioErr) throw cambiarDuenioErr;
     } 
-    // PRÉSTAMO: el libro sigue siendo del dueño original (disponible = false)
 
-    // Marcar como completada
     const { data, error } = await supabase
       .from('intercambio')
       .update({ estado: 'completada' })
@@ -296,21 +287,16 @@ export const devolverPrestamo = async (req, res) => {
       .single();
     if (getError) throw getError;
     if (!intercambio) return res.status(404).json({ error: "Intercambio no encontrado." });
-
     if (intercambio.tipo_transaccion !== 'prestamo') {
       return res.status(400).json({ error: "Solo se pueden devolver préstamos." });
     }
-
     if (intercambio.estado !== 'completada') {
       return res.status(400).json({ error: "El préstamo debe estar completado." });
     }
-
-    // Solo el dueño original puede marcar como devuelto
     if (req.user.id !== intercambio.id_usuario_duenio) {
       return res.status(403).json({ error: "No autorizado." });
     }
 
-    // Marcar libro como disponible nuevamente
     const { error: libroErr } = await supabase
       .from('libro')
       .update({ disponible: true })
@@ -318,7 +304,6 @@ export const devolverPrestamo = async (req, res) => {
 
     if (libroErr) throw libroErr;
 
-    // Opcional: cambiar estado a 'devuelta' (necesitarías agregarlo al ENUM)
     const { data, error } = await supabase
       .from('intercambio')
       .update({ estado: 'devuelta' })
@@ -343,8 +328,6 @@ export const obtenerIntercambiosCompletados = async (req, res) => {
   const supabase = req.supabase
   const { userId } = req.params
 
-  console.log("[v0] Obteniendo intercambios completados para userId:", userId)
-
   try {
     const supabaseService = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY)
 
@@ -359,8 +342,6 @@ export const obtenerIntercambiosCompletados = async (req, res) => {
       console.error("[v0] Error en query de intercambios:", intercambiosError)
       throw intercambiosError
     }
-
-    console.log("[v0] Intercambios base recibidos:", intercambiosData.length)
 
     const intercambiosEnriquecidos = await Promise.all(
       intercambiosData.map(async (intercambio) => {
@@ -429,8 +410,6 @@ export const obtenerIntercambiosCompletados = async (req, res) => {
         }
       }),
     )
-
-    console.log("[v0] Intercambios enriquecidos:", intercambiosEnriquecidos.length)
 
     res.json(intercambiosEnriquecidos)
   } catch (error) {

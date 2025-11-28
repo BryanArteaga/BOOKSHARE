@@ -64,8 +64,12 @@ const PerfilUsuarioPage: React.FC = () => {
         setUsuario(data.usuario);
         setCalificaciones(data.calificaciones);
         setEstadisticas(data.estadisticas);
-      } catch (err: any) {
-        setError(err.message || "Error al cargar el perfil");
+      } catch (err: unknown) {
+        if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError("Error al cargar el perfil");
+        }
       } finally {
         setLoading(false);
       }
@@ -211,9 +215,7 @@ const PerfilUsuarioPage: React.FC = () => {
                         <span
                           key={star}
                           className={
-                            star <= cal.puntaje
-                              ? "star-filled"
-                              : "star-empty"
+                            star <= cal.puntaje ? "star-filled" : "star-empty"
                           }
                         >
                           ⭐

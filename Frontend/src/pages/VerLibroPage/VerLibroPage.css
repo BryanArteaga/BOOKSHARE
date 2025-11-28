@@ -145,6 +145,23 @@
   margin: 0;
 }
 
+.publisher-link {
+  display: block;
+  padding: 0.5rem;
+  border-radius: 8px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+
+.publisher-link:hover {
+  background: #f3f4f6;
+  transform: translateX(4px);
+}
+
+.publisher-link:hover .publisher-user-public {
+  color: #2563eb;
+}
+
 .libro-publicador-card {
   background: #f5f7ff;
   padding: 1.2rem;

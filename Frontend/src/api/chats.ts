@@ -44,3 +44,27 @@ export async function sendChatMessage(chatId: string, payload: FormData | { text
     body: JSON.stringify({ contenido }),
   });
 }
+
+export async function enviarPropuesta(
+  chatId: string, 
+  tipoPropuesta: 'intercambio' | 'prestamo',
+  idIntercambio: string
+) {
+  return apiFetch(`/mensaje/chat/${chatId}/propuesta`, {
+    method: "POST",
+    body: JSON.stringify({ 
+      tipo_propuesta: tipoPropuesta,
+      id_intercambio: idIntercambio
+    }),
+  });
+}
+
+export async function responderPropuesta(
+  idMensaje: string,
+  respuesta: 'aceptada' | 'rechazada'
+) {
+  return apiFetch(`/mensaje/mensaje/${idMensaje}/responder`, {
+    method: "POST",
+    body: JSON.stringify({ respuesta }),
+  });
+}

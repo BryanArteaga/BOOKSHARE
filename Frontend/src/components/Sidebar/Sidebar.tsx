@@ -8,6 +8,7 @@ import {
   FaPlusSquare,
   FaComments,
   FaClipboardList,
+  FaExchangeAlt,
 } from "react-icons/fa";
 import { useUnsavedChangesStore } from "../../store/useUnsavedChangesStore";
 import Modal from "../Modal/modal";
@@ -79,6 +80,10 @@ const Sidebar: React.FC = () => {
           <FaClipboardList />
           <span>Solicitudes</span>
         </div>
+        <div className="nav-link" onClick={() => handleClick("/mis-intercambios")}>
+          <FaExchangeAlt />
+          <span>Mis Intercambios</span>
+        </div>        
       </nav>
 
       {showBlockModal && (

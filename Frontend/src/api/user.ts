@@ -7,6 +7,7 @@ export interface Usuario {
   apellido?: string;
   universidad?: string;
   carrera?: string;
+  reputacion?: number;
 }
 
 
@@ -16,12 +17,18 @@ export async function getUserProfile(id: string) {
   });
 }
 
+export async function getUserProfileConCalificaciones(id: string) {
+  return apiFetch(`/usuarios/${id}/perfil-completo`, {
+    method: "GET",
+  });
+}
+
 export async function updateUserProfile(
   id: string,
   data: Partial<Usuario>
 ): Promise<{ usuario: Usuario }> {
   return apiFetch(`/usuarios/${id}`, {
-    method: "PUT",
+    method: "PUT",  
     body: JSON.stringify(data),
   });
 }

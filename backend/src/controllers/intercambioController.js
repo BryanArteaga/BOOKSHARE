@@ -1,7 +1,13 @@
 export const crearIntercambio = async (req, res) => {
   const supabase = req.supabase;
   try {
-    const { id_usuario_solicitante, id_usuario_duenio, id_libro, comentario_final } = req.body;
+    const { 
+      id_usuario_solicitante, 
+      id_usuario_duenio, 
+      id_libro, 
+      comentario_final,
+      tipo_transaccion = 'intercambio' // 👈 NUEVO: valor por defecto
+    } = req.body;
 
     if (id_usuario_solicitante === id_usuario_duenio) {
       return res.status(400).json({ error: "No puedes solicitar tu propio libro." });
@@ -14,7 +20,7 @@ export const crearIntercambio = async (req, res) => {
       .single();
     if (libroError) throw libroError;
     if (!libro || !libro.disponible) {
-      return res.status(400).json({ error: "El libro no está disponible para intercambio." });
+      return res.status(400).json({ error: "El libro no está disponible." });
     }
 
     const { data: existente, error: checkError } = await supabase
@@ -29,6 +35,7 @@ export const crearIntercambio = async (req, res) => {
       return res.status(400).json({ error: 'Ya tienes una solicitud pendiente para este libro.' });
     }
 
+    // 👇 ACTUALIZADO: incluir tipo_transaccion
     const { data, error } = await supabase
       .from('intercambio')
       .insert([{
@@ -36,6 +43,7 @@ export const crearIntercambio = async (req, res) => {
         id_usuario_duenio,
         id_libro,
         comentario_final,
+        tipo_transaccion, // 👈 NUEVO
         estado: "pendiente",
         fecha_solicitud: new Date()
       }])
@@ -118,7 +126,6 @@ export const actualizarEstadoIntercambio = async (req, res) => {
   const { estado } = req.body;
 
   try {
-    // 1) Obtener intercambio
     const { data: intercambio, error: getError } = await supabase
       .from('intercambio')
       .select('*')
@@ -127,12 +134,10 @@ export const actualizarEstadoIntercambio = async (req, res) => {
     if (getError) throw getError;
     if (!intercambio) return res.status(404).json({ error: "Intercambio no encontrado." });
 
-    // 2) Permisos
     if (req.user.id !== intercambio.id_usuario_duenio) {
-      return res.status(403).json({ error: "No autorizado para modificar esta solicitud." });
+      return res.status(403).json({ error: "No autorizado." });
     }
 
-    // 3) Validar estado
     if (!["aceptada", "rechazada"].includes(estado)) {
       return res.status(400).json({ error: "Estado inválido." });
     }
@@ -140,14 +145,14 @@ export const actualizarEstadoIntercambio = async (req, res) => {
     let createdChat = null;
 
     if (estado === "aceptada") {
-      // 4) Marcar libro como no disponible
+      // 👇 SOLO marcar como no disponible (no cambiar dueño aún)
       const { error: updLibroErr } = await supabase
         .from('libro')
         .update({ disponible: false })
         .eq('id_libro', intercambio.id_libro);
       if (updLibroErr) throw updLibroErr;
 
-      // 5) Buscar chat existente entre ambos usuarios
+      // Crear o buscar chat
       const { data: chatExistente, error: chatExistErr } = await supabase
         .from("chat")
         .select("id_chat, id_usuario_1, id_usuario_2")
@@ -159,7 +164,6 @@ export const actualizarEstadoIntercambio = async (req, res) => {
       if (chatExistErr) throw chatExistErr;
 
       if (!chatExistente) {
-        // 6) Crear chat y obtener el registro creado
         const { data: newChat, error: insertChatErr } = await supabase
           .from("chat")
           .insert([{
@@ -175,7 +179,6 @@ export const actualizarEstadoIntercambio = async (req, res) => {
       }
     }
 
-    // 7) Actualizar estado del intercambio y devolver resultado junto al chat (si aplica)
     const { data, error } = await supabase
       .from('intercambio')
       .update({ estado })
@@ -187,10 +190,67 @@ export const actualizarEstadoIntercambio = async (req, res) => {
 
     res.json({
       intercambio: data,
-      chat: createdChat // null si no se creó ni existía (por ejemplo en 'rechazada')
+      chat: createdChat
     });
   } catch (error) {
     console.error("actualizarEstadoIntercambio error:", error);
+    res.status(500).json({ error: error.message });
+  }
+};
+
+export const completarIntercambio = async (req, res) => {
+  const supabase = req.supabase;
+  const { id } = req.params;
+
+  try {
+    const { data: intercambio, error: getError } = await supabase
+      .from('intercambio')
+      .select('*')
+      .eq('id_intercambio', id)
+      .single();
+    if (getError) throw getError;
+    if (!intercambio) return res.status(404).json({ error: "Intercambio no encontrado." });
+
+    // Solo el dueño original puede completar
+    if (req.user.id !== intercambio.id_usuario_duenio) {
+      return res.status(403).json({ error: "No autorizado." });
+    }
+
+    if (intercambio.estado !== 'aceptada') {
+      return res.status(400).json({ error: "Solo se pueden completar intercambios aceptados." });
+    }
+
+    // 👇 LÓGICA SEGÚN TIPO
+    if (intercambio.tipo_transaccion === 'intercambio') {
+      // INTERCAMBIO: cambiar dueño del libro
+      const { error: cambiarDuenioErr } = await supabase
+        .from('libro')
+        .update({ 
+          id_usuario: intercambio.id_usuario_solicitante,
+          disponible: false // El nuevo dueño decide cuándo publicarlo
+        })
+        .eq('id_libro', intercambio.id_libro);
+      
+      if (cambiarDuenioErr) throw cambiarDuenioErr;
+    } 
+    // PRÉSTAMO: el libro sigue siendo del dueño original (disponible = false)
+
+    // Marcar como completada
+    const { data, error } = await supabase
+      .from('intercambio')
+      .update({ estado: 'completada' })
+      .eq('id_intercambio', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    res.json({
+      message: "Intercambio completado exitosamente",
+      intercambio: data
+    });
+  } catch (error) {
+    console.error("completarIntercambio error:", error);
     res.status(500).json({ error: error.message });
   }
 };
@@ -227,3 +287,198 @@ export const cancelarIntercambio = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
+
+export const devolverPrestamo = async (req, res) => {
+  const supabase = req.supabase;
+  const { id } = req.params;
+
+  try {
+    const { data: intercambio, error: getError } = await supabase
+      .from('intercambio')
+      .select('*')
+      .eq('id_intercambio', id)
+      .single();
+    if (getError) throw getError;
+    if (!intercambio) return res.status(404).json({ error: "Intercambio no encontrado." });
+
+    if (intercambio.tipo_transaccion !== 'prestamo') {
+      return res.status(400).json({ error: "Solo se pueden devolver préstamos." });
+    }
+
+    if (intercambio.estado !== 'completada') {
+      return res.status(400).json({ error: "El préstamo debe estar completado." });
+    }
+
+    // Solo el dueño original puede marcar como devuelto
+    if (req.user.id !== intercambio.id_usuario_duenio) {
+      return res.status(403).json({ error: "No autorizado." });
+    }
+
+    // Marcar libro como disponible nuevamente
+    const { error: libroErr } = await supabase
+      .from('libro')
+      .update({ disponible: true })
+      .eq('id_libro', intercambio.id_libro);
+
+    if (libroErr) throw libroErr;
+
+    // Opcional: cambiar estado a 'devuelta' (necesitarías agregarlo al ENUM)
+    const { data, error } = await supabase
+      .from('intercambio')
+      .update({ estado: 'devuelta' })
+      .eq('id_intercambio', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    res.json({
+      message: "Préstamo devuelto exitosamente",
+      intercambio: data
+    });
+  } catch (error) {
+    console.error("devolverPrestamo error:", error);
+    res.status(500).json({ error: error.message });
+  }
+};
+
+export const obtenerIntercambiosCompletados = async (req, res) => {
+  const supabase = req.supabase;
+  const { userId } = req.params;
+
+  try {
+    const { data, error } = await supabase
+      .from('intercambio')
+      .select(`
+        *,
+        libro:libro!intercambio_id_libro_fkey(titulo, autor, foto_url),
+        usuario_duenio:usuario!intercambio_id_usuario_duenio_fkey(id_usuario, nombre, apellido),
+        usuario_solicitante:usuario!intercambio_id_usuario_solicitante_fkey(id_usuario, nombre, apellido),
+        calificaciones:calificacion(
+          id_calificacion,
+          id_usuario_calificador,
+          puntaje,
+          comentario
+        )
+      `)
+      .eq('estado', 'completada')
+      .or(`id_usuario_duenio.eq.${userId},id_usuario_solicitante.eq.${userId}`)
+      .order('fecha_solicitud', { ascending: false });
+
+    if (error) throw error;
+
+    const intercambios = data.map(intercambio => {
+      const esDuenio = String(intercambio.id_usuario_duenio) === String(userId);
+      const otraPersona = esDuenio 
+        ? intercambio.usuario_solicitante 
+        : intercambio.usuario_duenio;
+      const yaCalifique = intercambio.calificaciones?.some(
+        cal => String(cal.id_usuario_calificador) === String(userId)
+      );
+
+      return {
+        ...intercambio,
+        otraPersona,
+        yaCalifique,
+        puedeCalificar: !yaCalifique
+      };
+    });
+
+    res.json(intercambios);
+  } catch (error) {
+    console.error('Error al obtener intercambios completados:', error);
+    res.status(500).json({ error: error.message });
+  }
+};
+
+export const verificarPuedeCalificar = async (req, res) => {
+  const supabase = req.supabase;
+  const { id } = req.params;
+  const userId = req.user.id;
+
+  try {
+    const { data: intercambio, error: intercambioError } = await supabase
+      .from('intercambio')
+      .select('*')
+      .eq('id_intercambio', id)
+      .single();
+
+    if (intercambioError) throw intercambioError;
+    if (!intercambio) {
+      return res.status(404).json({ error: 'Intercambio no encontrado' });
+    }
+
+    const esParticipante = 
+      String(intercambio.id_usuario_duenio) === String(userId) ||
+      String(intercambio.id_usuario_solicitante) === String(userId);
+
+    if (!esParticipante) {
+      return res.status(403).json({ 
+        puede: false, 
+        razon: 'No eres parte de este intercambio' 
+      });
+    }
+
+    if (intercambio.estado !== 'completada') {
+      return res.status(400).json({ 
+        puede: false, 
+        razon: 'El intercambio debe estar completado para calificar' 
+      });
+    }
+
+    const { data: calificacionExistente, error: calError } = await supabase
+      .from('calificacion')
+      .select('id_calificacion')
+      .eq('id_intercambio', id)
+      .eq('id_usuario_calificador', userId)
+      .maybeSingle();
+
+    if (calError) throw calError;
+
+    if (calificacionExistente) {
+      return res.json({ 
+        puede: false, 
+        razon: 'Ya has calificado este intercambio' 
+      });
+    }
+
+    const esDuenio = String(intercambio.id_usuario_duenio) === String(userId);
+    const idUsuarioACalificar = esDuenio 
+      ? intercambio.id_usuario_solicitante 
+      : intercambio.id_usuario_duenio;
+
+    res.json({ 
+      puede: true,
+      id_usuario_calificado: idUsuarioACalificar,
+      tipo_transaccion: intercambio.tipo_transaccion
+    });
+
+  } catch (error) {
+    console.error('Error al verificar permisos de calificación:', error);
+    res.status(500).json({ error: error.message });
+  }
+};
+
+export const obtenerIntercambioPorUsuarios = async (req, res) => {
+  const supabase = req.supabase;
+  const { usuario1, usuario2 } = req.query;
+
+  try {
+    const { data, error } = await supabase
+      .from('intercambio')
+      .select('*')
+      .eq('estado', 'completada')
+      .or(
+        `and(id_usuario_duenio.eq.${usuario1},id_usuario_solicitante.eq.${usuario2}),` +
+        `and(id_usuario_duenio.eq.${usuario2},id_usuario_solicitante.eq.${usuario1})`
+      )
+      .order('fecha_solicitud', { ascending: false });
+
+    if (error) throw error;
+    res.json(data);
+  } catch (error) {
+    console.error('Error al obtener intercambios entre usuarios:', error);
+    res.status(500).json({ error: error.message });
+  }
+};
+

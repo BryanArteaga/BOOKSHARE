@@ -128,17 +128,22 @@ const VerLibroPage: React.FC = () => {
 
           <div className="libro-publicador-card">
             <h3 className="libro-section-label">Publicado por</h3>
-            <div className="publisher-info">
-              <p className="publisher-user-public">
-                {usuario?.nombre} {usuario?.apellido}
-              </p>
-              <p className="publisher-details">
-                {usuario?.carrera} • {usuario?.universidad}
-              </p>
-              <StarRating rating={4.2} />
-            </div>
-
-            {/* Botón de Solicitar intercambio */}
+            <Link
+              to={`/perfil/${usuario.id_usuario}`}
+              className="publisher-link"
+              style={{ textDecoration: "none", color: "inherit" }}
+            >
+              <div className="publisher-info">
+                <p className="publisher-user-public">
+                  {usuario?.nombre} {usuario?.apellido}
+                </p>
+                <p className="publisher-details">
+                  {usuario?.carrera} • {usuario?.universidad}
+                </p>
+                <StarRating rating={usuario.reputacion || 0} />
+              </div>
+            </Link>
+           
             {libro.disponible && userId !== libro.id_usuario ? (
               <>
                 <button
@@ -194,7 +199,6 @@ const VerLibroPage: React.FC = () => {
               </p>
             )}
 
-            {/* Sección de comentarios - Debajo de Publicado por */}
             <div className="libro-comentarios-section">
               <h3 style={{ margin: "0 0 1rem 0", color: "#222" }}>
                 Comentarios

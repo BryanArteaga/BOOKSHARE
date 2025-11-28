@@ -15,7 +15,10 @@ export const intercambioSchema = Joi.object({
         .min(2)
         .max(500)
         .optional(),
+    tipo_transaccion: Joi.string()
+        .valid('prestamo', 'intercambio')
+        .default('intercambio'),
     estado: Joi.string()
-    .valid("pendiente", "aceptada", "rechazada", "completada")
-    .default("pendiente"),
+        .valid("pendiente", "aceptada", "rechazada", "completada", "devuelta")
+        .default("pendiente"),
 });

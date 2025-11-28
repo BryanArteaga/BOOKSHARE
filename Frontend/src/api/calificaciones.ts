@@ -10,6 +10,40 @@ export interface ComentarioAPI {
   id_usuario_calificador?: string;
 }
 
+export interface CalificacionUsuario {
+  id_calificacion: string;
+  puntaje: number;
+  comentario: string;
+  fecha: string;
+  calificador: {
+    id_usuario: string;
+    nombre: string;
+    apellido: string;
+    universidad: string;
+  };
+  intercambio: {
+    tipo_transaccion: string;
+    fecha_solicitud: string;
+    libro: {
+      titulo: string;
+      autor: string;
+      foto_url: string;
+    };
+  };
+}
+
+export interface EstadisticasCalificaciones {
+  total: number;
+  promedio: number;
+  distribucion: {
+    cinco: number;
+    cuatro: number;
+    tres: number;
+    dos: number;
+    uno: number;
+  };
+}
+
 function generateUUID(): string {
   return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
     const r = (Math.random() * 16) | 0;
@@ -38,7 +72,6 @@ function mapToComentario(item: ComentarioAPI) {
 }
 
 export async function getCalificacionesLibro(idLibro: string) {
-  // intenta pedir al endpoint de calificacion filtrando por libro
   const data = await apiFetch(`/calificacion?id_libro=${idLibro}`);
   if (!Array.isArray(data)) return [];
   return data.map(mapToComentario);
@@ -101,6 +134,47 @@ export async function crearCalificacion(
       id_intercambio: validUUID,
       id_usuario_calificado: validUUID,
       id_usuario_calificador: userId || validUUID,
+    }),
+  });
+}
+  
+export async function validarCalificacion(
+  idIntercambio: string,
+  idUsuarioCalificado: string
+) {
+  return apiFetch(`/calificacion/validar`, {
+    method: "POST",
+    body: JSON.stringify({
+      id_intercambio: idIntercambio,
+      id_usuario_calificado: idUsuarioCalificado,
+    }),
+  });
+}
+
+export async function getCalificacionesUsuario(
+  idUsuario: string
+): Promise<{
+  calificaciones: CalificacionUsuario[];
+  estadisticas: EstadisticasCalificaciones;
+}> {
+  return apiFetch(`/calificacion/usuario/${idUsuario}`);
+}
+
+export async function crearCalificacionIntercambio(payload: {
+  id_intercambio: string;
+  id_usuario_calificado: string;
+  puntaje: number;
+  comentario: string;
+}) {
+  const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+  const userId = storedUser.id_usuario || storedUser.id;
+
+  return apiFetch(`/calificacion`, {
+    method: "POST",
+    body: JSON.stringify({
+      ...payload,
+      id_usuario_calificador: userId,
+      fecha: new Date().toISOString(),
     }),
   });
 }

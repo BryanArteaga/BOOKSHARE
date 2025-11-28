@@ -117,9 +117,10 @@ export async function crearCalificacion(
           id_usuario_calificador: userId,
         }),
       });
-    } catch (e: any) {
+    } catch (e) {
+      const err = e as unknown as { message?: string };
       throw new Error(
-        e?.message || "No puedes comentar sin un intercambio previo."
+        err.message || "No puedes comentar sin un intercambio previo."
       );
     }
   }
@@ -137,7 +138,7 @@ export async function crearCalificacion(
     }),
   });
 }
-  
+
 export async function validarCalificacion(
   idIntercambio: string,
   idUsuarioCalificado: string
@@ -151,9 +152,7 @@ export async function validarCalificacion(
   });
 }
 
-export async function getCalificacionesUsuario(
-  idUsuario: string
-): Promise<{
+export async function getCalificacionesUsuario(idUsuario: string): Promise<{
   calificaciones: CalificacionUsuario[];
   estadisticas: EstadisticasCalificaciones;
 }> {

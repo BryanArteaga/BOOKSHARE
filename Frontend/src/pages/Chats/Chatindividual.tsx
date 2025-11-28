@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import "./Chatindividual.css";
 import {
   getChatById,
@@ -24,7 +24,7 @@ interface ChatMessage {
 }
 
 interface ChatData {
-  mensajes: any[];
+  mensajes: ChatMessage[];
   otro_usuario_nombre: string;
   mi_id: string;
   id_intercambio?: string;
@@ -45,10 +45,11 @@ const ChatRoomPage: React.FC = () => {
   const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
   const currentUserId = storedUser.id_usuario || storedUser.id || "";
 
-  const [esSolicitante, setEsSolicitante] = useState(false); // ✅ CAMBIO
-  const [intercambioCompletado, setIntercambioCompletado] = useState(false); // ✅ NUEVO
-  const [esDuenio, setEsDuenio] = useState(false);
+  const [esSolicitante, setEsSolicitante] = useState(false);
+  const [intercambioCompletado, setIntercambioCompletado] = useState(false);
+  const [otherUserId, setOtherUserId] = useState<string | null>(null);   // <= NUEVO
 
+  const [esDuenio, setEsDuenio] = useState(false);
   const [text, setText] = useState("");
   const [showMenu, setShowMenu] = useState(false);
   const [idIntercambio, setIdIntercambio] = useState<string | null>(null);
@@ -62,27 +63,15 @@ const ChatRoomPage: React.FC = () => {
   useEffect(() => {
     const setSupabaseSession = async () => {
       if (storedToken) {
-        const { data, error } = await supabase.auth.setSession({
+        await supabase.auth.setSession({
           access_token: storedToken,
           refresh_token: storedToken,
         });
-
-        if (error) {
-          console.error("Error estableciendo sesión Supabase:", error);
-        } else {
-          console.log("Sesión Supabase establecida:", data);
-        }
       }
     };
 
     setSupabaseSession();
   }, [storedToken]);
-
-  useEffect(() => {
-    if (!currentUserId) {
-      console.warn("⚠️ No hay currentUserId");
-    }
-  }, [currentUserId]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -95,17 +84,13 @@ const ChatRoomPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!id || !currentUserId) {
-      return;
-    }
+    if (!id || !currentUserId) return;
 
     const channelName = `chat_messages_${id}_${Date.now()}`;
 
     const channel = supabase
       .channel(channelName, {
-        config: {
-          broadcast: { self: false },
-        },
+        config: { broadcast: { self: false } },
       })
       .on(
         "postgres_changes",
@@ -122,10 +107,7 @@ const ChatRoomPage: React.FC = () => {
             const existe = prev.some(
               (msg) => String(msg.id) === String(m.id_mensaje || m.id)
             );
-
-            if (existe) {
-              return prev;
-            }
+            if (existe) return prev;
 
             const mapped: ChatMessage = {
               id: m.id_mensaje || m.id,
@@ -139,21 +121,12 @@ const ChatRoomPage: React.FC = () => {
                   : m.metadata
                 : undefined,
             };
+
             return [...prev, mapped];
           });
         }
       )
-      .subscribe((status, err) => {
-        if (err) {
-          console.error("Error en canal:", err);
-        }
-
-        if (status === "SUBSCRIBED") {
-          console.log("✅ Suscrito a mensajes en tiempo real");
-        } else if (status === "CHANNEL_ERROR") {
-          console.error("Error en el canal - verificar permisos RLS");
-        }
-      });
+      .subscribe();
 
     return () => {
       channel.unsubscribe();
@@ -164,15 +137,9 @@ const ChatRoomPage: React.FC = () => {
   useEffect(() => {
     const loadChat = async () => {
       if (!id) return;
+
       try {
         const chat: ChatData = await getChatById(id);
-
-        console.log("📊 Datos del chat recibidos:", {
-          id_intercambio: chat.id_intercambio,
-          es_solicitante: chat.es_solicitante,
-          es_duenio: chat.es_duenio,
-          estado: chat.estado_intercambio,
-        });
 
         const nombre =
           chat.otro_usuario_nombre ??
@@ -182,37 +149,32 @@ const ChatRoomPage: React.FC = () => {
               : `${chat.chat.usuario_1.nombre} ${chat.chat.usuario_1.apellido}`
             : "Usuario");
 
-        setMessages(chat.mensajes || []);
+        const otherId =
+          chat.chat?.usuario_1 && chat.chat?.usuario_2
+            ? String(chat.chat.usuario_1.id_usuario) === String(currentUserId)
+              ? chat.chat.usuario_2.id_usuario
+              : chat.chat.usuario_1.id_usuario
+            : null;
+
+        setOtherUserId(otherId); 
         setOtherUserName(nombre);
+        setMessages(chat.mensajes || []);
         setIdIntercambio(chat.id_intercambio || null);
 
-        // ✅ Establecer roles correctamente
         setEsSolicitante(chat.es_solicitante || false);
         setEsDuenio(chat.es_duenio || false);
         setIntercambioCompletado(chat.estado_intercambio === "completada");
-
-        console.log("✅ Estados finales:", {
-          esSolicitante: chat.es_solicitante,
-          esDuenio: chat.es_duenio,
-          idIntercambio: chat.id_intercambio,
-        });
       } catch (err) {
         console.error("Error cargando chat:", err);
       }
     };
+
     loadChat();
   }, [id, currentUserId]);
 
   useEffect(() => {
-    const marcarLeidos = async () => {
-      if (!id) return;
-      try {
-        await marcarMensajesLeidos(id);
-      } catch (e) {
-        console.error(e);
-      }
-    };
-    marcarLeidos();
+    if (!id) return;
+    marcarMensajesLeidos(id).catch(console.error);
   }, [id]);
 
   useEffect(() => {
@@ -231,7 +193,6 @@ const ChatRoomPage: React.FC = () => {
     } catch (err) {
       console.error("Error enviando mensaje:", err);
       setText(messageText);
-      alert("Error al enviar mensaje");
     } finally {
       setSending(false);
     }
@@ -245,53 +206,31 @@ const ChatRoomPage: React.FC = () => {
   };
 
   const handlePropuesta = async (tipo: "intercambio" | "prestamo") => {
-    console.log("🔄 Intentando enviar propuesta:", {
-      tipo,
-      idIntercambio,
-      esSolicitante,
-    });
+    if (!id || !idIntercambio) return alert("No se encontró el intercambio");
 
-    if (!id || !idIntercambio) {
-      alert("No se encontró el intercambio asociado a este chat");
-      console.error("❌ Falta id o idIntercambio:", { id, idIntercambio });
-      return;
-    }
+    await enviarPropuesta(id, tipo, idIntercambio);
+    setShowMenu(false);
 
-    try {
-      await enviarPropuesta(id, tipo, idIntercambio);
-      setShowMenu(false);
-
-      const chat: ChatData = await getChatById(id);
-      setMessages(chat.mensajes || []);
-    } catch (err: any) {
-      console.error("Error enviando propuesta:", err);
-      alert(err.message || "Error al enviar propuesta");
-    }
+    const chat: ChatData = await getChatById(id);
+    setMessages(chat.mensajes || []);
   };
 
   const handleRespuesta = async (
     idMensaje: string,
     respuesta: "aceptada" | "rechazada"
   ) => {
-    try {
-      const result = await responderPropuesta(idMensaje, respuesta);
+    await responderPropuesta(idMensaje, respuesta);
 
-      if (id) {
-        const chat: ChatData = await getChatById(id);
-        setMessages(chat.mensajes || []);
-        setIntercambioCompletado(true);
-      }
+    if (id) {
+      const chat: ChatData = await getChatById(id);
+      setMessages(chat.mensajes || []);
+      setIntercambioCompletado(true);
+    }
 
-      if (respuesta === "aceptada") {
-        const tipo =
-          result.tipo_propuesta === "intercambio" ? "intercambio" : "préstamo";
-        alert(`¡Propuesta aceptada! El ${tipo} se ha completado.`);
-      } else {
-        alert("Propuesta rechazada. El libro vuelve a estar disponible.");
-      }
-    } catch (err: any) {
-      console.error("Error respondiendo propuesta:", err);
-      alert(err.message || "Error al responder");
+    if (respuesta === "aceptada") {
+      alert("Propuesta aceptada.");
+    } else {
+      alert("Propuesta rechazada.");
     }
   };
 
@@ -300,11 +239,7 @@ const ChatRoomPage: React.FC = () => {
 
     if (msg.tipo_mensaje === "propuesta" && msg.metadata) {
       const { tipo_propuesta, estado } = msg.metadata;
-      const icono = tipo_propuesta === "intercambio" ? "🔄" : "📤";
-      const texto =
-        tipo_propuesta === "intercambio"
-          ? "Propuesta de intercambio"
-          : "Propuesta de préstamo";
+
       return (
         <div
           key={msg.id}
@@ -314,47 +249,29 @@ const ChatRoomPage: React.FC = () => {
         >
           <div className="propuesta-card">
             <div className="propuesta-header">
-              <span className="propuesta-icon">{icono}</span>
-              <span className="propuesta-titulo">{texto}</span>
+              <span className="propuesta-titulo">
+                {tipo_propuesta === "intercambio"
+                  ? "Propuesta de intercambio"
+                  : "Propuesta de préstamo"}
+              </span>
             </div>
-            <p className="propuesta-texto">{msg.text}</p>
 
-            {/* ✅ Botones solo para el DUEÑO y solo si está pendiente */}
             {estado === "pendiente" && !isMine && esDuenio && (
               <div className="propuesta-acciones">
-                <button
-                  className="btn-aceptar-propuesta"
-                  onClick={() => handleRespuesta(msg.id, "aceptada")}
-                >
-                  ✓ Aceptar
+                <button onClick={() => handleRespuesta(msg.id, "aceptada")}>
+                  Aceptar
                 </button>
-                <button
-                  className="btn-rechazar-propuesta"
-                  onClick={() => handleRespuesta(msg.id, "rechazada")}
-                >
-                  ✗ Rechazar
+                <button onClick={() => handleRespuesta(msg.id, "rechazada")}>
+                  Rechazar
                 </button>
               </div>
             )}
 
-            {estado === "aceptada" && (
-              <div className="propuesta-estado estado-aceptada">
-                ✓ Propuesta aceptada
-              </div>
-            )}
-
-            {estado === "rechazada" && (
-              <div className="propuesta-estado estado-rechazada">
-                ✗ Propuesta rechazada
-              </div>
-            )}
-
-            {estado === "pendiente" && isMine && (
-              <div className="propuesta-estado estado-pendiente">
-                ⏳ Esperando respuesta del dueño...
-              </div>
+            {estado !== "pendiente" && (
+              <div className="propuesta-estado">{estado}</div>
             )}
           </div>
+
           <span className="msg-time">
             {new Date(msg.created_at).toLocaleTimeString([], {
               hour: "2-digit",
@@ -383,8 +300,18 @@ const ChatRoomPage: React.FC = () => {
 
   return (
     <div className="chatroom-container">
+      
       <header className="chatroom-header">
-        <h2>{otherUserName}</h2>
+        {otherUserId ? (
+          <Link
+            to={`/perfil/${otherUserId}`}
+            style={{ textDecoration: "none", color: "inherit" }}
+          >
+            <h2 style={{ cursor: "pointer" }}>{otherUserName}</h2>
+          </Link>
+        ) : (
+          <h2>{otherUserName}</h2>
+        )}
       </header>
 
       <div className="chatroom-messages">
@@ -393,7 +320,6 @@ const ChatRoomPage: React.FC = () => {
       </div>
 
       <div className="chatroom-inputarea">
-        {/* ✅ BOTÓN SOLO PARA EL SOLICITANTE y si no ha completado */}
         {esSolicitante && !intercambioCompletado && idIntercambio && (
           <div className="menu-container" ref={menuRef}>
             <button
@@ -405,18 +331,11 @@ const ChatRoomPage: React.FC = () => {
 
             {showMenu && (
               <div className="menu-dropdown">
-                <button
-                  className="menu-item"
-                  onClick={() => handlePropuesta("intercambio")}
-                >
-                  🔄 Proponer intercambio
+                <button onClick={() => handlePropuesta("intercambio")}>
+                  Proponer intercambio
                 </button>
-
-                <button
-                  className="menu-item"
-                  onClick={() => handlePropuesta("prestamo")}
-                >
-                  📤 Proponer préstamo
+                <button onClick={() => handlePropuesta("prestamo")}>
+                  Proponer préstamo
                 </button>
               </div>
             )}

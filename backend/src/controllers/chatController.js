@@ -15,8 +15,6 @@ function getDisplayName(u) {
 
 async function ensureUsuarioProfiles(ids) {
   if (!ids || ids.length === 0) return {};
-
-  // 1) Leer directamente con service-role (evita RLS)
   const { data: usuariosExistentes, error: usersError } = await supabaseAuth
     .from("usuario")
     .select("id_usuario, nombre, apellido")
@@ -29,15 +27,11 @@ async function ensureUsuarioProfiles(ids) {
 
   const usersMap = {};
   (usuariosExistentes || []).forEach(u => { usersMap[u.id_usuario] = u; });
-
-  // 2) Detectar faltantes
   const missing = ids.filter(id => !usersMap[id]);
 
   if (missing.length === 0) {
     return usersMap;
   }
-
-  // 3) Para cada faltante, obtener metadata desde Auth y preparar payloads para upsert
   const payloads = [];
   for (const id of missing) {
     try {
@@ -63,21 +57,15 @@ async function ensureUsuarioProfiles(ids) {
       console.error("ensureUsuarioProfiles: error consultando auth para id", id, e);
     }
   }
-
-  // 4) Upsert usando service-role
   if (payloads.length > 0) {
-    // Sólo necesitamos el posible error aquí; no conservaremos "data" en una variable no usada.
     const { error: upsertErr } = await supabaseAuth
       .from("usuario")
       .upsert(payloads, { onConflict: "id_usuario" })
       .select("id_usuario, nombre, apellido");
     if (upsertErr) {
       console.warn("ensureUsuarioProfiles: upsert error (service-role):", upsertErr);
-      // continue anyway
     }
   }
-
-  // 5) Leer de nuevo y devolver mapa
   const { data: usuariosFinales, error: finalErr } = await supabaseAuth
     .from("usuario")
     .select("id_usuario, nombre, apellido")
@@ -93,7 +81,6 @@ async function ensureUsuarioProfiles(ids) {
   return finalMap;
 }
 
-// ---------- CONTROLADORES ----------
 export const crearChat = async (req, res) => {
   const supabase = req.supabase;
   try {
@@ -141,16 +128,12 @@ export const listarChatsUsuario = async (req, res) => {
   if (!usuario) return res.status(400).json({ error: "Token inválido o id de usuario no encontrado." });
 
   try {
-    console.log("listarChatsUsuario - req.user.id =", usuario);
-
-    // 1) Traer chats donde participa el usuario
     const { data: chatsRaw, error: chatsError } = await supabase
       .from('chat')
       .select('id_chat, id_usuario_1, id_usuario_2, fecha_creacion')
       .or(`id_usuario_1.eq.${usuario},id_usuario_2.eq.${usuario}`);
     if (chatsError) throw chatsError;
 
-    // 2) Obtener ids participantes y chatIds
     const allIdsSet = new Set();
     const chatIds = [];
     chatsRaw.forEach((c) => {
@@ -159,13 +142,7 @@ export const listarChatsUsuario = async (req, res) => {
       if (c.id_chat) chatIds.push(c.id_chat);
     });
     const allIds = Array.from(allIdsSet);
-
-    // 3) Asegurar perfiles (service-role)
     const usersMap = await ensureUsuarioProfiles(allIds);
-
-    console.log("listarChatsUsuario - usersMap:", usersMap);
-
-    // 4) Obtener último mensaje por chat (si hay chats)
     const lastMsgMap = {};
     if (chatIds.length > 0) {
       const { data: mensajes, error: msgErr } = await supabase
@@ -184,8 +161,6 @@ export const listarChatsUsuario = async (req, res) => {
         }
       }
     }
-
-    // 5) Mapear chats e incluir otherUserName + lastMessage
     let mapped = chatsRaw.map(c => {
       const u1 = usersMap[c.id_usuario_1] || { id_usuario: c.id_usuario_1 };
       const u2 = usersMap[c.id_usuario_2] || { id_usuario: c.id_usuario_2 };
@@ -208,8 +183,6 @@ export const listarChatsUsuario = async (req, res) => {
         lastMessageTime: last ? last.lastMessageTime : c.fecha_creacion
       };
     });
-
-    // 6) Filtrar por nombre si corresponde
     if (nombreFiltro) {
       const q = nombreFiltro.toLowerCase();
       mapped = mapped.filter(chat => {
@@ -234,9 +207,6 @@ export const obtenerChatPorId = async (req, res) => {
   try {
     const id_chat = req.params.id;
     const userId = req.user.id;
-
-    console.log("obtenerChatPorId - req.user.id =", userId, "id_chat =", id_chat);
-
     const { data: chat, error: chatError } = await supabase
       .from("chat")
       .select("id_chat, id_usuario_1, id_usuario_2, fecha_creacion")
@@ -247,9 +217,6 @@ export const obtenerChatPorId = async (req, res) => {
 
     const ids = [chat.id_usuario_1, chat.id_usuario_2].filter(Boolean);
     const usersMap = await ensureUsuarioProfiles(ids);
-
-    console.log("obtenerChatPorId - usersMap:", usersMap);
-
     const otherUserId = String(chat.id_usuario_1) === String(userId) ? chat.id_usuario_2 : chat.id_usuario_1;
     const other = usersMap[otherUserId] || null;
     const otherUserName = getDisplayName(other) ?? "Usuario";
@@ -271,7 +238,6 @@ export const obtenerChatPorId = async (req, res) => {
       metadata: m.metadata,
     }));
 
-    // ✅ CORREGIDO: Buscar intercambio entre estos dos usuarios
     const { data: intercambios, error: intError } = await supabase
       .from("intercambio")
       .select("id_intercambio, id_usuario_duenio, id_usuario_solicitante, id_libro, estado, tipo_transaccion")
@@ -285,20 +251,8 @@ export const obtenerChatPorId = async (req, res) => {
     }
 
     const intercambio = intercambios && intercambios.length > 0 ? intercambios[0] : null;
-
-    // ✅ Determinar roles
     const esSolicitante = intercambio ? String(intercambio.id_usuario_solicitante) === String(userId) : false;
     const esDuenio = intercambio ? String(intercambio.id_usuario_duenio) === String(userId) : false;
-
-    console.log("📊 DEBUG CHAT:", {
-      userId,
-      chat_usuarios: { u1: chat.id_usuario_1, u2: chat.id_usuario_2 },
-      intercambio_encontrado: !!intercambio,
-      intercambio_id: intercambio?.id_intercambio,
-      estado: intercambio?.estado,
-      esSolicitante,
-      esDuenio
-    });
 
     res.set("Cache-Control", "no-store");
     res.json({
@@ -306,7 +260,7 @@ export const obtenerChatPorId = async (req, res) => {
       mi_id: String(userId),
       otro_usuario_nombre: otherUserName,
       id_intercambio: intercambio?.id_intercambio || null,
-      es_solicitante: esSolicitante, // ✅ NUEVO
+      es_solicitante: esSolicitante,
       es_duenio: esDuenio,
       estado_intercambio: intercambio?.estado || null,
       chat: {

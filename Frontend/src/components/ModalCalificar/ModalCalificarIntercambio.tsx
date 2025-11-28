@@ -65,8 +65,9 @@ const ModalCalificarIntercambio: React.FC<Props> = ({
         comentario: comentario.trim(),
       });
       onClose();
-    } catch (err: any) {
-      setError(err.message || "Error al enviar calificación");
+    } catch (err) {
+      const errorObj = err as unknown as { message?: string };
+      setError(errorObj.message || "Error al enviar calificación");
     } finally {
       setLoading(false);
     }
@@ -105,7 +106,8 @@ const ModalCalificarIntercambio: React.FC<Props> = ({
             )}
             <div className="intercambio-detalles">
               <p className="intercambio-tipo">
-                {tipoIcono} {tipoTexto.charAt(0).toUpperCase() + tipoTexto.slice(1)} de:
+                {tipoIcono}{" "}
+                {tipoTexto.charAt(0).toUpperCase() + tipoTexto.slice(1)} de:
               </p>
               <p className="libro-titulo">{intercambio.libro.titulo}</p>
               <p className="libro-autor">{intercambio.libro.autor}</p>
@@ -115,7 +117,8 @@ const ModalCalificarIntercambio: React.FC<Props> = ({
           <div className="calificando-a">
             <p className="calificando-label">Calificando a:</p>
             <p className="calificando-nombre">
-              {intercambio.otraPersona.nombre} {intercambio.otraPersona.apellido}
+              {intercambio.otraPersona.nombre}{" "}
+              {intercambio.otraPersona.apellido}
             </p>
           </div>
         </div>
@@ -166,11 +169,7 @@ const ModalCalificarIntercambio: React.FC<Props> = ({
 
         {/* Botones */}
         <div className="modal-actions">
-          <button
-            onClick={onClose}
-            className="btn-cancelar"
-            disabled={loading}
-          >
+          <button onClick={onClose} className="btn-cancelar" disabled={loading}>
             Cancelar
           </button>
           <button

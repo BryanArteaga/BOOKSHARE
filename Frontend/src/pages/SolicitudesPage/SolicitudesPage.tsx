@@ -70,17 +70,11 @@ const SolicitudesPage: React.FC = () => {
 
   const handleAceptar = async (id: string) => {
     try {
-      console.log("Aceptar solicitud - id:", id);
-      // Llamamos al endpoint PUT /intercambio/:id -> espera que el backend devuelva { intercambio, chat }
       const resp = await actualizarEstadoSolicitud(id, "aceptada");
-      console.log("Respuesta actualizarEstadoSolicitud:", resp);
 
-      // Si backend devolvió chat (nuevo o existente), navegar directo
       if (resp?.chat?.id_chat) {
-        console.log("Navegando al chat:", resp.chat.id_chat);
         navigate(`/chat/${resp.chat.id_chat}`);
       } else {
-        // Si no hay chat en la respuesta, intentar buscarlo (fallback)
         const solicitud = recibidas.find((s) => s.id_intercambio === id);
 
         if (
@@ -97,12 +91,10 @@ const SolicitudesPage: React.FC = () => {
         }
       }
 
-      // refrescar la lista
       cargarSolicitudes();
       setModalInfo(null);
     } catch (err) {
       console.error("Error al aceptar solicitud:", err);
-      // opcional: mostrar un toast o mensaje de error en UI
       setModalInfo(null);
       cargarSolicitudes();
     }

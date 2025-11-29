@@ -1,4 +1,5 @@
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route } from "react-router-dom";
+import Presentacion from "./pages/Presentacion/Presentacion";
 import MainLayout from "./components/MainLayout/MainLayout";
 import HomePage from "./pages/HomePage/HomePage";
 import PerfilPage from "./pages/PerfilPage/PerfilPage";
@@ -26,7 +27,7 @@ function App() {
       <Route path="/recuperar-password" element={<RecuperarPassword />} />
       <Route path="/nueva-password" element={<EstablecerNuevaPassword />} />
 
-      <Route path="/" element={<Navigate to="/login" replace />} />
+      <Route path="/" element={<Presentacion/>} />
 
       <Route element={<MainLayout />}>
         <Route path="/home" element={<HomePage />} />

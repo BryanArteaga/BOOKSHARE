@@ -1,8 +1,51 @@
 # BOOKSHARE - INTERCAMBIO DE LIBROS ENTRE ESTUDIANTES
 
+## Visión General
+
+BOOKSHARE es una plataforma digital diseñada específicamente para estudiantes de la Universidad Laica Eloy Alfaro de Manabí (ULEAM) que facilita el intercambio, préstamo y compartición de libros de texto, reduciendo significativamente los costos asociados a materiales académicos especializados.
+
 ## Descripción del Problema
 
-Los estudiantes universitarios adquieren libros de texto costosos que generalmente se utilizan únicamente durante un semestre académico. Una vez concluido el período de estudio, estos libros permanecen sin uso, representando una inversión económica ineficiente y un desperdicio de recursos. BOOKSHARE aborda esta problemática mediante una plataforma digital que facilita el intercambio, préstamo o alquiler de libros entre estudiantes, promoviendo el ahorro económico, la reutilización de materiales y la construcción de una comunidad académica colaborativa.
+Los estudiantes universitarios adquieren libros de texto costosos que generalmente se utilizan únicamente durante un semestre académico. Una vez concluido el período de estudio, estos libros permanecen sin uso, representando una inversión económica ineficiente y un desperdicio de recursos. Las alternativas actuales para resolver este problema presentan limitaciones significativas: plataformas genéricas como Facebook Marketplace carecen de verificación académica, los préstamos informales entre amigos son lentos e imprecisos, y recurrir a descargas de fuentes no verificadas expone a los estudiantes a riesgos de seguridad y virus.
+
+## Audience Objetivo
+
+Estudiantes activos de la ULEAM que requieren libros especializados para sus carreras pero disponen de recursos económicos limitados para adquirir estas publicaciones.
+
+## Hipótesis de Valor
+
+Creemos que los estudiantes de la ULEAM utilizarán una plataforma para intercambiar libros físicos porque les permite ahorrar dinero significativamente y reduce el tiempo de búsqueda de días (mediante consultas en grupos de WhatsApp y contacto directo con compañeros) a minutos a través de una interfaz centralizada y verificada.
+
+## Estrategia de MVP
+
+### Propuesta de MVP
+
+Se implementará una landing page que permita a estudiantes de la ULEAM visualizar libros disponibles, registrar su interés en títulos específicos y completar solicitudes de intercambio. Este enfoque permite validar la demanda del mercado antes de invertir recursos en sistemas complejos de chat y acuerdos de préstamo.
+
+### Validación Inicial
+
+El MVP busca resolver el caso de uso más crítico: un estudiante publica un libro disponible, otros estudiantes lo buscan, lo encuentran mediante la plataforma, y se conectan directamente para coordinar el intercambio.
+
+### Criterio de Pivote
+
+Si después de dos meses de operación, menos del 15% de usuarios activos completa una solicitud de intercambio exitosa, se evaluará pivotar el sistema de conexión entre estudiantes, simplificar el proceso de acuerdo, o explorar modelos alternativos de interacción.
+
+### Usuarios Iniciales (Primeros 10)
+
+El MVP será validado inicialmente con los siguientes usuarios clave de la comunidad ULEAM:
+
+1. Alan - Compañero de clase
+2. Pedro - Amigo de carrera
+3. Eddu - Conocido de facultad
+4. Patricia - Amiga de medicina
+5. Mateo - Amigo de carrera
+6. Deny - Compañero de proyecto
+7. Anahi - Amiga de odontología
+8. Lema - Compañero de semestre
+9. Derly - Amigo de facultad
+10. Steven - Amigo de facultad
+
+Estos usuarios representan una muestra heterogénea de distintas carreras y facultades dentro de la ULEAM, permitiendo una validación multidisciplinaria de la hipótesis.
 
 ## Requisitos Funcionales
 

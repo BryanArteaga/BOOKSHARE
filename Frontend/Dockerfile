@@ -20,11 +20,7 @@ COPY nginx.conf /etc/nginx/nginx.conf
 # Copiar archivos estáticos del build
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Crear usuario no-root
-RUN addgroup -g 1001 -S nginx && \
-    adduser -S nginx -u 1001
-
-USER nginx
+# nginx:alpine ya viene con usuario nginx, no necesitamos crear uno
 
 EXPOSE 8080
 

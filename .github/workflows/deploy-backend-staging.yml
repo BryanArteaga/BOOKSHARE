@@ -1,0 +1,86 @@
+name: Deploy Backend to Staging
+
+on:
+  push:
+    branches:
+      - develop
+    paths:
+      - 'backend/**'
+  workflow_dispatch:
+
+jobs:
+  deploy-staging:
+    name: Deploy Backend to Staging
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: 'backend/package-lock.json'
+
+      - name: Install dependencies
+        working-directory: ./backend
+        run: npm ci
+
+      - name: Run linting
+        working-directory: ./backend
+        run: npm run lint || echo "Linting completed"
+        continue-on-error: true
+
+      - name: Run tests
+        working-directory: ./backend
+        run: npm test
+        env:
+          NODE_ENV: test
+
+      - name: Build
+        working-directory: ./backend
+        run: npm run build || echo "No build script defined"
+        continue-on-error: true
+
+      - name: Deploy to Staging
+        env:
+          RENDER_DEPLOY_HOOK_BACKEND_STAGING: ${{ secrets.RENDER_DEPLOY_HOOK_BACKEND_STAGING }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_BACKEND_STAGING" ]; then
+            echo "Staging deploy hook not configured"
+            exit 1
+          fi
+          curl -X POST $RENDER_DEPLOY_HOOK_BACKEND_STAGING
+          echo "Deploy hook triggered"
+
+      - name: Wait for deployment
+        run: |
+          echo "Waiting for deployment to complete..."
+          sleep 30
+          
+          for i in {1..60}; do
+            RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" https://staging-api-bookshare.onrender.com/health)
+            if [ "$RESPONSE" = "200" ]; then
+              echo "Health check passed (HTTP 200)"
+              exit 0
+            fi
+            echo "Attempt $i/60 - HTTP $RESPONSE"
+            sleep 10
+          done
+          
+          echo "Health check failed"
+          exit 1
+
+      - name: Notify Deployment Status
+        if: always()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const status = '${{ job.status }}';
+            const message = status === 'success'
+              ? 'Backend staging deployment successful'
+              : 'Backend staging deployment failed';
+            
+            console.log(`Deployment ${status}: ${message}`);

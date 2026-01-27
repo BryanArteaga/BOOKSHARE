@@ -25,19 +25,71 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: ${{ matrix.node-version }}
-
-      - name: Navigate to backend
-        working-directory: ./backend
-        run: echo "Working in backend folder"
+          cache: 'npm'
+          cache-dependency-path: 'backend/package-lock.json'
 
       - name: Install dependencies
         working-directory: ./backend
-        run: npm install
+        run: npm ci
 
       - name: Run lint
         working-directory: ./backend
-        run: npm run lint || echo "Linting passed or no lint script defined"
+        run: npm run lint || echo "Linting completed"
+        continue-on-error: true
 
-      - name: Run tests
+      - name: Run tests with coverage
         working-directory: ./backend
-        run: npm test
+        run: npm test -- --coverage --coverageReporters=json-summary --coverageReporters=lcov
+
+      - name: Check coverage threshold
+        working-directory: ./backend
+        run: |
+          COVERAGE=$(grep -oP '"lines":\s*{\s*"pct":\s*\K[0-9.]+' coverage/coverage-summary.json || echo "0")
+          echo "Code coverage: ${COVERAGE}%"
+          if (( $(echo "$COVERAGE < 80" | bc -l) )); then
+            echo "Coverage threshold not met: ${COVERAGE}% < 80%"
+            exit 1
+          fi
+          echo "Coverage check passed"
+
+      - name: Upload coverage to artifacts
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: backend-coverage
+          path: backend/coverage/
+
+      - name: Comment coverage on PR
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const fs = require('fs');
+            const coveragePath = './backend/coverage/coverage-summary.json';
+            
+            if (fs.existsSync(coveragePath)) {
+              const coverage = JSON.parse(fs.readFileSync(coveragePath, 'utf8'));
+              const lines = coverage.total.lines.pct;
+              const statements = coverage.total.statements.pct;
+              const functions = coverage.total.functions.pct;
+              const branches = coverage.total.branches.pct;
+              
+              const comment = `
+              Test Coverage Summary:
+              | Metric | Coverage |
+              |--------|----------|
+              | Lines | ${lines}% |
+              | Statements | ${statements}% |
+              | Functions | ${functions}% |
+              | Branches | ${branches}% |
+              
+              Minimum threshold: 80%
+              `;
+              
+              github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+              });
+            }

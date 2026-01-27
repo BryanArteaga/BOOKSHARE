@@ -1,26 +1,35 @@
 .ver-libro-layout {
-  display: flex;
-  gap: 2rem;
-  padding: 2rem;
-  background: #fff;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 3rem;
+  padding: 2.5rem;
+  background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%);
   box-sizing: border-box;
   width: 100%;
+  min-height: 100vh;
 }
 
 .libro-cover-wrapper {
-  flex: 0 0 340px;
   display: flex;
   align-items: flex-start;
   justify-content: center;
   height: fit-content;
+  position: sticky;
+  top: 80px;
 }
 
 .libro-cover-full {
-  width: 330px;
+  width: 300px;
   max-width: 100%;
-  border-radius: 12px;
+  border-radius: 16px;
   object-fit: cover;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease;
+}
+
+.libro-cover-full:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
 }
 
 .libro-main-columns {
@@ -47,25 +56,27 @@
 }
 
 .libro-title {
-  font-size: 2.1rem;
-  font-weight: 700;
-  color: #222;
-  margin-bottom: 0.18em;
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #1a1f3a;
+  margin-bottom: 0.5rem;
   margin-top: 0;
-  letter-spacing: 0.8px;
+  letter-spacing: -0.5px;
+  line-height: 1.3;
 }
 
 .libro-author {
-  font-size: 1.08rem;
-  color: #51536e;
-  margin: 0 0 1.3rem 0;
+  font-size: 1.15rem;
+  color: #666;
+  margin: 0 0 1.5rem 0;
   font-weight: 500;
 }
 .libro-estados-row-vertical {
   display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-  margin-bottom: 1rem;
+  flex-direction: row;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
 }
 
 .libro-section-label {
@@ -84,30 +95,33 @@
 }
 
 .libro-tipo-badge {
-  background: #e6f7ec;
+  background: linear-gradient(135deg, #e6f7ec 0%, #d0eee0 100%);
   color: #006421;
-  padding: 0.45em 0.95em;
-  border-radius: 10px;
+  padding: 0.6em 1.1em;
+  border-radius: 12px;
   font-weight: 600;
   text-transform: capitalize;
-  font-size: 0.98rem;
-  margin-left: 3px;
+  font-size: 0.95rem;
+  margin-left: 0;
+  border: 1px solid #b5e7c4;
+  display: inline-block;
 }
 
 .libro-disponible-badge {
-  background: #eaf1fb;
-  border-radius: 10px;
-  padding: 0.45em 0.95em;
+  background: linear-gradient(135deg, #eaf1fb 0%, #d5e9f7 100%);
+  border-radius: 12px;
+  padding: 0.6em 1.1em;
   font-size: 0.95rem;
   font-weight: 600;
-  margin-left: 3px;
+  margin-left: 0;
   color: #0063b1;
-  border: 1.5px solid #cce6ff;
+  border: 1px solid #b3d9f2;
+  display: inline-block;
 }
 .libro-disponible-badge.no-disponible {
-  background: #fdeeee;
+  background: linear-gradient(135deg, #fdeeee 0%, #fdd7d7 100%);
   color: #d93025;
-  border: 1.5px solid #fdcccc;
+  border: 1px solid #f5b9b9;
 }
 
 .libro-tags-section {
@@ -130,15 +144,16 @@
 }
 
 .libro-descripcion {
-  font-size: 1rem;
+  font-size: 1.05rem;
   color: #444;
   font-weight: 400;
-  margin-top: 0.7em;
-  line-height: 1.6;
-  padding: 0.8rem;
-  background: #f9f9fc;
-  border-radius: 8px;
+  margin-top: 0.5em;
+  line-height: 1.8;
+  padding: 1.2rem;
+  background: linear-gradient(135deg, #f9f9fc 0%, #f0f4fa 100%);
+  border-radius: 12px;
   border-left: 4px solid #0056b3;
+  border: 1px solid #e0e5f0;
 }
 
 .libro-descripcion p {
@@ -163,14 +178,15 @@
 }
 
 .libro-publicador-card {
-  background: #f5f7ff;
-  padding: 1.2rem;
-  border-radius: 12px;
-  border: 1px solid #e0e7ff;
+  background: linear-gradient(135deg, #f5f7ff 0%, #eef2fa 100%);
+  padding: 1.5rem;
+  border-radius: 16px;
+  border: 2px solid #dde5f8;
   display: flex;
   flex-direction: column;
-  gap: 0.8rem;
-  margin-top: 1rem;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
 }
 
 .publisher-info {
@@ -243,60 +259,67 @@
 .chat-btn {
   display: inline-block;
   padding: 1rem 2.2rem;
-  background-color: #0056b3;
+  background: linear-gradient(135deg, #0056b3 0%, #0066d9 100%);
   color: white;
   text-decoration: none;
-  border-radius: 12px;
-  font-size: 1.08rem;
+  border-radius: 14px;
+  font-size: 1.1rem;
   font-weight: 700;
   text-align: center;
-  transition: background 0.2s;
+  transition: all 0.3s ease;
   margin-top: auto;
   align-self: center;
-  box-shadow: 0 2px 12px rgba(41, 100, 222, 0.06);
+  box-shadow: 0 6px 20px rgba(0, 86, 179, 0.25);
   border: none;
+  cursor: pointer;
 }
 .chat-btn:hover {
-  background-color: #3c86f9;
+  background: linear-gradient(135deg, #0066d9 0%, #0078ff 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0, 86, 179, 0.35);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
   .ver-libro-layout {
-    flex-direction: column;
-    gap: 1.6rem;
-    padding: 1.4rem;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .libro-cover-wrapper {
+    position: static;
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .ver-libro-layout {
+    padding: 1.5rem;
+    gap: 1.5rem;
+  }
+  .libro-title {
+    font-size: 1.8rem;
   }
   .libro-main-columns {
     flex-direction: column;
-    gap: 1.3rem;
+    gap: 1rem;
   }
-  .libro-publicador-col,
-  .libro-cover-wrapper {
-    align-items: center;
-    min-width: 100px;
-    max-width: 100%;
-    padding: 0.8rem;
+  .libro-cover-full {
+    width: 100%;
+    max-width: 300px;
   }
-  .libro-publicador-col .libro-section-label {
-    margin-bottom: 0.3em;
-    margin-top: 0;
-    font-size: 1.06rem;
-  }
-  .publisher-user-public {
-    margin-top: 0;
-    margin-bottom: 0.2em;
-  }
-  .libro-intercambio-row {
-    margin-top: 1.4rem;
-  }
-  .publisher-user-public,
-  .publisher-details {
-    margin-top: 0;
-    margin-bottom: 0.2em;
+  .chat-btn {
+    width: 100%;
   }
 }
+
 @media (max-width: 650px) {
   .ver-libro-layout {
     padding: 1rem;
+  }
+  .libro-title {
+    font-size: 1.5rem;
+  }
+  .libro-estados-row-vertical {
+    flex-direction: column;
+    gap: 0.5rem;
   }
 }

@@ -1,0 +1,23 @@
+# Archivos y directorios a ignorar en Docker
+node_modules/
+npm-debug.log
+.env
+.env.local
+.env.*.local
+dist/
+build/
+coverage/
+.git/
+.gitignore
+.DS_Store
+.vscode/
+.idea/
+*.log
+README.md
+.github/
+test/
+__tests__/
+.eslintrc*
+jest.config.js
+vite.config.ts
+tsconfig*.json

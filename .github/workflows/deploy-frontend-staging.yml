@@ -46,13 +46,14 @@ jobs:
           VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
 
       - name: Deploy to Staging
+        working-directory: ./Frontend
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_FRONTEND }}
         run: |
-          npx vercel@latest deploy --token=$VERCEL_TOKEN --scope=$VERCEL_ORG_ID Frontend/ > deployment.txt
-          echo "STAGING_URL=$(cat deployment.txt | grep -oP '(?<=Preview: ).*' | head -1)" >> $GITHUB_ENV
+          npx vercel@latest deploy --token=$VERCEL_TOKEN --scope=$VERCEL_ORG_ID > deployment.txt
+          echo "STAGING_URL=$(cat deployment.txt | grep -oP '(?<=https://)([^ ]+)' | head -1)" >> $GITHUB_ENV
 
       - name: Health Check
         run: |

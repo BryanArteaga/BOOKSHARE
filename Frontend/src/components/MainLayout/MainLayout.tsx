@@ -21,7 +21,7 @@ const MainLayout: React.FC = () => {
           if (userId) {
             try {
               const response = await fetch(
-                `${import.meta.env.VITE_API_URL}/notificaciones/${userId}/fcm`,
+                `${import.meta.env.VITE_API_URL}/api/notificaciones/${userId}/fcm`,
                 {
                   method: "POST",
                   headers: {

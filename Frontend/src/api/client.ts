@@ -8,7 +8,7 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}) {
     ...(token && { Authorization: `Bearer ${token}` }),
   };
 
-  const res = await fetch(`${API_URL}${endpoint}`, {
+  const res = await fetch(`${API_URL}/${endpoint.startsWith('/') ? endpoint.slice(1) : endpoint}`, {
     ...options,
     headers: { ...headers, ...options.headers },
   });

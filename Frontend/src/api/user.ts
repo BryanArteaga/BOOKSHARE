@@ -12,13 +12,13 @@ export interface Usuario {
 
 
 export async function getUserProfile(id: string) {  
-  return apiFetch(`/usuarios/${id}`, {
+  return apiFetch(`/api/usuarios/${id}`, {
     method: "GET",
   });
 }
 
 export async function getUserProfileConCalificaciones(id: string) {
-  return apiFetch(`/usuarios/${id}/perfil-completo`, {
+  return apiFetch(`/api/usuarios/${id}/perfil-completo`, {
     method: "GET",
   });
 }
@@ -27,7 +27,7 @@ export async function updateUserProfile(
   id: string,
   data: Partial<Usuario>
 ): Promise<{ usuario: Usuario }> {
-  return apiFetch(`/usuarios/${id}`, {
+  return apiFetch(`/api/usuarios/${id}`, {
     method: "PUT",  
     body: JSON.stringify(data),
   });

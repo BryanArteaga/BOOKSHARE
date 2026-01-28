@@ -23,7 +23,7 @@ const HomePage: React.FC = () => {
   useEffect(() => {
     const cargarLibros = async () => {
       try {
-        const data = await apiFetch("/libros", { method: "GET" });
+        const data = await apiFetch("/api/libros", { method: "GET" });
         setLibros(data);
       } catch (err) {
         console.error(err);

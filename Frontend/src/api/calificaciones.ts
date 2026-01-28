@@ -72,7 +72,7 @@ function mapToComentario(item: ComentarioAPI) {
 }
 
 export async function getCalificacionesLibro(idLibro: string) {
-  const data = await apiFetch(`/calificacion?id_libro=${idLibro}`);
+  const data = await apiFetch(`/api/calificacion?id_libro=${idLibro}`);
   if (!Array.isArray(data)) return [];
   return data.map(mapToComentario);
 }
@@ -92,7 +92,7 @@ export async function crearCalificacion(
   if (idUsuarioCalificado) {
     try {
       const intercambios = await apiFetch(
-        `/intercambio/por-usuarios?usuario1=${userId}&usuario2=${idUsuarioCalificado}`
+        `/api/intercambio/por-usuarios?usuario1=${userId}&usuario2=${idUsuarioCalificado}`
       );
 
       if (!Array.isArray(intercambios) || intercambios.length === 0) {
@@ -106,7 +106,7 @@ export async function crearCalificacion(
         throw new Error("No se encontró ID de intercambio válido.");
       }
 
-      return apiFetch(`/calificacion`, {
+      return apiFetch(`/api/calificacion`, {
         method: "POST",
         body: JSON.stringify({
           comentario: contenido,
@@ -126,7 +126,7 @@ export async function crearCalificacion(
   }
 
   const validUUID = generateUUID();
-  return apiFetch(`/calificacion`, {
+  return apiFetch(`/api/calificacion`, {
     method: "POST",
     body: JSON.stringify({
       comentario: contenido,
@@ -143,7 +143,7 @@ export async function validarCalificacion(
   idIntercambio: string,
   idUsuarioCalificado: string
 ) {
-  return apiFetch(`/calificacion/validar`, {
+  return apiFetch(`/api/calificacion/validar`, {
     method: "POST",
     body: JSON.stringify({
       id_intercambio: idIntercambio,
@@ -156,7 +156,7 @@ export async function getCalificacionesUsuario(idUsuario: string): Promise<{
   calificaciones: CalificacionUsuario[];
   estadisticas: EstadisticasCalificaciones;
 }> {
-  return apiFetch(`/calificacion/usuario/${idUsuario}`);
+  return apiFetch(`/api/calificacion/usuario/${idUsuario}`);
 }
 
 export async function crearCalificacionIntercambio(payload: {
@@ -168,7 +168,7 @@ export async function crearCalificacionIntercambio(payload: {
   const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
   const userId = storedUser.id_usuario || storedUser.id;
 
-  return apiFetch(`/calificacion`, {
+  return apiFetch(`/api/calificacion`, {
     method: "POST",
     body: JSON.stringify({
       ...payload,
@@ -179,14 +179,14 @@ export async function crearCalificacionIntercambio(payload: {
 }
 
 export async function editarCalificacion(id: string, contenido: string) {
-  return apiFetch(`/calificacion/${id}`, {
+  return apiFetch(`/api/calificacion/${id}`, {
     method: "PUT",
     body: JSON.stringify({ comentario: contenido }),
   });
 }
 
 export async function eliminarCalificacion(id: string) {
-  return apiFetch(`/calificacion/${id}`, {
+  return apiFetch(`/api/calificacion/${id}`, {
     method: "DELETE",
   });
 }

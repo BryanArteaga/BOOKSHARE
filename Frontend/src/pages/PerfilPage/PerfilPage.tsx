@@ -92,7 +92,7 @@ const PerfilPage: React.FC = () => {
 
     try {
       const response = await fetch(
-        "http://localhost:3000/api/auth/actualizar-password",
+        `${import.meta.env.VITE_API_URL}/api/auth/actualizar-password`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

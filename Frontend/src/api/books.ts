@@ -4,7 +4,7 @@ export async function createBook(formData: FormData) {
   const token = localStorage.getItem("token");
   if (!token) throw new Error("No hay sesión activa.");
 
-  const res = await fetch(`${API_URL}/libros`, {
+  const res = await fetch(`${API_URL}/api/libros`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -19,11 +19,11 @@ export async function createBook(formData: FormData) {
 }
 
 export async function getMyBooks(userId: string) {
-  return apiFetch(`/libros?id_usuario=${userId}`);
+  return apiFetch(`/api/libros?id_usuario=${userId}`);
 }
 
 export async function getBookById(id: string) {
-  return apiFetch(`/libros/${id}`, 
+  return apiFetch(`/api/libros/${id}`, 
     { method: "GET" });
 }
 
@@ -31,7 +31,7 @@ export async function updateBook(id: string, formData: FormData) {
   const token = localStorage.getItem("token");
   if (!token) throw new Error("No hay sesión activa.");
 
-  const res = await fetch(`${API_URL}/libros/${id}`, {
+  const res = await fetch(`${API_URL}/api/libros/${id}`, {
     method: "PUT",
     headers: { Authorization: `Bearer ${token}` },
     body: formData,
@@ -46,7 +46,7 @@ export async function deleteBook(id: string) {
   const token = localStorage.getItem("token");
   if (!token) throw new Error("No hay sesión activa.");
 
-  const res = await fetch(`${API_URL}/libros/${id}`, {
+  const res = await fetch(`${API_URL}/api/libros/${id}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });

@@ -153,7 +153,7 @@ const imageSrc = book;
       </section>
 
       <footer className="footer">
-        <p>&copy; 2024 BookShare - Plataforma de Intercambio de Libros Estudiantiles. Todos los derechos reservados.</p>
+        <p>&copy; 2026 BookShare - Plataforma de Intercambio de Libros Estudiantiles. Todos los derechos reservados.</p>
       </footer>
     </div>
   );

@@ -15,15 +15,15 @@ export interface Mensaje {
 }
 
 export async function getNoLeidosPorUsuario(idUsuario: string): Promise<MensajeNoLeido[]> {
-  return apiFetch(`/mensaje/no-leidos/${idUsuario}`);
+  return apiFetch(`/api/mensaje/no-leidos/${idUsuario}`);
 }
 
 export async function marcarMensajesLeidos(idChat: string): Promise<{ message: string }> {
-  return apiFetch(`/mensaje/marcar-leidos/${idChat}`, {
+  return apiFetch(`/api/mensaje/marcar-leidos/${idChat}`, {
     method: "PUT",
   });
 }
 
 export async function getMensajesPorChat(idChat: string): Promise<Mensaje[]> {
-  return apiFetch(`/mensaje/${idChat}`);
+  return apiFetch(`/api/mensaje/${idChat}`);
 }

@@ -35,7 +35,7 @@ const mockSupabaseMiddleware = (req, res, next) => {
     };
     
     const mockSupabase = {
-      from: (table) => ({ ...mockQuery })
+      from: () => ({ ...mockQuery })
     };
     req.supabase = mockSupabase;
     req.user = { id: 'test-user-id' };

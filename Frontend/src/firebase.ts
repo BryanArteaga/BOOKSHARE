@@ -27,7 +27,12 @@ if (typeof window !== 'undefined' && navigator.serviceWorker) {
 }
 
 // Hacer el config disponible globalmente para el SW
-(window as any).FIREBASE_CONFIG = firebaseConfig;
+declare global {
+  interface Window {
+    FIREBASE_CONFIG: typeof firebaseConfig;
+  }
+}
+window.FIREBASE_CONFIG = firebaseConfig;
 
 const app = initializeApp(firebaseConfig);
 export const messaging = getMessaging(app);

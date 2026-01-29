@@ -5,7 +5,7 @@ export default {
   moduleNameMapper: {
     "^@supabase/supabase-js$": "<rootDir>/__mocks__/@supabase/supabase-js.js",
   },
-  collectCoverage: false,
+  collectCoverage: true,
   collectCoverageFrom: [
     "src/**/*.js",
     "!src/**/*.test.js",
@@ -15,10 +15,10 @@ export default {
   coverageReporters: ["text", "lcov", "json-summary"],
   coverageThreshold: {
     global: {
-      branches: 0,
-      functions: 0,
-      lines: 0,
-      statements: 0
+      branches: 5,
+      functions: 20,
+      lines: 25,
+      statements: 25
     }
   },
   testMatch: [

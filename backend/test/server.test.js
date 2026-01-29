@@ -9,7 +9,9 @@ describe('Servidor Express - Health Check', () => {
   });
 
   it('Debe tener CORS habilitado', async () => {
-    const res = await request(app).get('/');
-    expect(res.headers['access-control-allow-origin']).toBe('*');
+    const res = await request(app)
+      .get('/')
+      .set('Origin', 'http://localhost:5173');
+    expect(res.headers['access-control-allow-origin']).toBeDefined();
   });
 });

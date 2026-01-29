@@ -1,14 +1,13 @@
 importScripts("https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js");
 importScripts("https://www.gstatic.com/firebasejs/9.6.10/firebase-messaging-compat.js");
 
-firebase.initializeApp({
-  apiKey: "AIzaSyC7nwSAcifGLq8_yM9JWieEvmtnV-INHik",
-  authDomain: "bookshare-4b131.firebaseapp.com",
-  projectId: "bookshare-4b131",
-  storageBucket: "bookshare-4b131.firebasestorage.app",
-  messagingSenderId: "348456690576",
-  appId: "1:348456690576:web:9879207f289664dd4b0915"
-});
+// Firebase config is passed from the main app via global scope
+// This ensures secrets are not hardcoded in public files
+if (typeof FIREBASE_CONFIG === 'undefined') {
+  console.error('FIREBASE_CONFIG not available in Service Worker');
+} else {
+  firebase.initializeApp(FIREBASE_CONFIG);
+}
 
 const messaging = firebase.messaging();
 

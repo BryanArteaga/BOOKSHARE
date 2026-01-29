@@ -3,6 +3,9 @@ import dotenv from 'dotenv';
 import cors from 'cors';
 import router from './routes/index.js';
 import { iniciarRealtime } from './service/realtimeService.js';
+import logger from './utils/logger.js';
+import metricsMiddleware from './middlewares/metricsMiddleware.js';
+import metricsRoutes from './routes/metricsRoutes.js';
 
 dotenv.config();
 
@@ -14,16 +17,23 @@ app.use(cors({
   credentials: true
 }));
 
-
 app.use(express.json());
 
+// Aplicar middleware de métricas a todos los requests
+app.use(metricsMiddleware);
+
+// Rutas principales
 app.use('/api', router);
+
+// Rutas de métricas
+app.use('/api/metrics', metricsRoutes);
+
 app.get('/', (req, res) => res.send('Servidor Express activo'));
 
 if (process.env.NODE_ENV !== 'test') {
     const PORT = process.env.PORT || 3000;
     app.listen(PORT, () => {
-        console.log(`Servidor corriendo servidor:${PORT}`);
+        logger.info(`Servidor BookShare iniciado`, { port: PORT, environment: process.env.NODE_ENV });
         iniciarRealtime();
     });
 }

@@ -12,7 +12,7 @@ const getOriginConfig = () => {
   }
   return [
     'https://bookshare-enathcaeb6ejhncv.eastus-01.azurewebsites.net',
-    'https://bookshare-backen-fccjambubrbwhshp.eastus-01.azurewebsites.net'
+    'bookshare-backen-fccjambubrbwhshp.eastus-01.azurewebsites.net'
   ];
 };
 

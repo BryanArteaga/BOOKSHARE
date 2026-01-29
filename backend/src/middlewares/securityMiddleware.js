@@ -11,8 +11,8 @@ const getOriginConfig = () => {
     return ['http://localhost:5173', 'http://localhost:3000', 'http://127.0.0.1'];
   }
   return [
-    'bookshare-enathcaeb6ejhncv.eastus-01.azurewebsites.net',
-    'bookshare-backen-fccjambubrbwhshp.eastus-01.azurewebsites.net'
+    'https://bookshare-enathcaeb6ejhncv.eastus-01.azurewebsites.net',
+    'https://bookshare-backen-fccjambubrbwhshp.eastus-01.azurewebsites.net'
   ];
 };
 

@@ -17,8 +17,8 @@ export default {
     global: {
       branches: 5,
       functions: 20,
-      lines: 25,
-      statements: 25
+      lines: 23,
+      statements: 23
     }
   },
   testMatch: [

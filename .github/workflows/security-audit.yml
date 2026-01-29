@@ -1,0 +1,170 @@
+name: Security Audit - npm audit
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    # Ejecutar diariamente a las 2 AM UTC
+    - cron: '0 2 * * *'
+
+jobs:
+  backend-audit:
+    runs-on: ubuntu-latest
+    name: Backend - npm audit
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        working-directory: ./backend
+        run: npm ci
+
+      - name: Run npm audit
+        working-directory: ./backend
+        run: npm audit --audit-level=critical
+        continue-on-error: true
+
+      - name: Check for critical vulnerabilities
+        working-directory: ./backend
+        run: |
+          if npm audit --audit-level=critical > /dev/null 2>&1; then
+            echo "✅ No vulnerabilidades críticas encontradas"
+          else
+            echo "❌ Vulnerabilidades CRITICAL detectadas"
+            exit 1
+          fi
+          
+          if npm audit --audit-level=high > /dev/null 2>&1; then
+            echo "✅ No hay vulnerabilidades altas"
+          else
+            echo "⚠️  WARNING: Hay vulnerabilidades altas (permitidas)"
+          fi
+
+      - name: Generate npm audit report
+        working-directory: ./backend
+        if: always()
+        run: npm audit --json > audit-report.json || true
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-audit-report
+          path: backend/audit-report.json
+
+  frontend-audit:
+    runs-on: ubuntu-latest
+    name: Frontend - npm audit
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        working-directory: ./Frontend
+        run: npm ci
+
+      - name: Run npm audit
+        working-directory: ./Frontend
+        run: npm audit --audit-level=critical
+        continue-on-error: true
+
+      - name: Check for critical vulnerabilities
+        working-directory: ./Frontend
+        run: |
+          if npm audit --audit-level=critical > /dev/null 2>&1; then
+            echo "✅ No vulnerabilidades críticas encontradas"
+          else
+            echo "❌ Vulnerabilidades CRITICAL detectadas"
+            exit 1
+          fi
+          
+          if npm audit --audit-level=high > /dev/null 2>&1; then
+            echo "✅ No hay vulnerabilidades altas"
+          else
+            echo "⚠️  WARNING: Hay vulnerabilidades altas (permitidas)"
+          fi
+
+      - name: Generate npm audit report
+        working-directory: ./Frontend
+        if: always()
+        run: npm audit --json > audit-report.json || true
+
+      - name: Upload audit report
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-audit-report
+          path: Frontend/audit-report.json
+
+  lint:
+    runs-on: ubuntu-latest
+    name: Backend - ESLint
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        working-directory: ./backend
+        run: npm ci
+
+      - name: Run ESLint
+        working-directory: ./backend
+        run: npm run lint --if-present
+
+  test:
+    runs-on: ubuntu-latest
+    name: Backend - Tests
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install dependencies
+        working-directory: ./backend
+        run: npm ci
+
+      - name: Run tests
+        working-directory: ./backend
+        run: npm test
+
+  security-summary:
+    runs-on: ubuntu-latest
+    name: Security Audit Summary
+    needs: [backend-audit, frontend-audit, lint, test]
+    if: always()
+
+    steps:
+      - name: Check job status
+        run: |
+          if [ "${{ needs.backend-audit.result }}" == "failure" ] || [ "${{ needs.frontend-audit.result }}" == "failure" ]; then
+            echo "Security audit encontró vulnerabilidades críticas"
+            exit 1
+          fi
+          
+          if [ "${{ needs.lint.result }}" == "failure" ] || [ "${{ needs.test.result }}" == "failure" ]; then
+            echo "Tests o linting fallaron"
+            exit 1
+          fi
+          
+          echo "Todos los checks de seguridad pasaron"

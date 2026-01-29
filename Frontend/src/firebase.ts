@@ -5,11 +5,29 @@ const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: "bookshare-4b131.firebasestorage.app",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
+
+// Pass Firebase config to Service Worker
+if (typeof window !== 'undefined' && navigator.serviceWorker) {
+  navigator.serviceWorker.ready.then((registration) => {
+    // Comunicar el config al SW
+    if (registration.active) {
+      registration.active.postMessage({
+        type: 'FIREBASE_CONFIG',
+        config: firebaseConfig
+      });
+    }
+  }).catch(() => {
+    // SW no está listo, no es crítico
+  });
+}
+
+// Hacer el config disponible globalmente para el SW
+(window as any).FIREBASE_CONFIG = firebaseConfig;
 
 const app = initializeApp(firebaseConfig);
 export const messaging = getMessaging(app);

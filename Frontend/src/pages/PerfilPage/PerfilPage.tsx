@@ -31,7 +31,7 @@ const PerfilPage: React.FC = () => {
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     if (!storedUser) {
-      window.location.href = "/login";
+      globalThis.location.href = "/login";
       return;
     }
     const parsed = JSON.parse(storedUser);
@@ -134,11 +134,15 @@ const PerfilPage: React.FC = () => {
           onClick={() => {
             localStorage.removeItem("token");
             localStorage.removeItem("user");
-            window.location.href = "/login";
+            globalThis.location.href = "/login";
           }}
         >
-          <img src={logoutIcon} alt="Cerrar sesión" className="logout-icon" />
-          Cerrar sesión
+          <img
+            src={logoutIcon}
+            alt="Cerrar sesión"
+            className="logout-icon"
+          />
+          <span>Cerrar sesión</span>
         </button>
       </header>
 
@@ -148,8 +152,9 @@ const PerfilPage: React.FC = () => {
             <h2>Información Personal</h2>
             <form onSubmit={handleProfileSubmit}>
               <div className="form-group">
-                <label>Email</label>
+                <label htmlFor="email">Email</label>
                 <input
+                  id="email"
                   type="email"
                   value={user?.email || ""}
                   onChange={(e) => setUser({ ...user, email: e.target.value })}
@@ -157,8 +162,9 @@ const PerfilPage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label>Nombre</label>
+                <label htmlFor="nombre">Nombre</label>
                 <input
+                  id="nombre"
                   type="text"
                   value={user?.nombre || ""}
                   onChange={(e) => setUser({ ...user, nombre: e.target.value })}
@@ -166,8 +172,9 @@ const PerfilPage: React.FC = () => {
               </div>
 
               <div className="form-group">
-                <label>Apellido</label>
+                <label htmlFor="apellido">Apellido</label>
                 <input
+                  id="apellido"
                   type="text"
                   value={user?.apellido || ""}
                   onChange={(e) =>
@@ -176,8 +183,9 @@ const PerfilPage: React.FC = () => {
                 />
               </div>
               <div className="form-group">
-                <label>Universidad</label>
+                <label htmlFor="universidad">Universidad</label>
                 <input
+                  id="universidad"
                   type="text"
                   value={user?.universidad || ""}
                   onChange={(e) =>
@@ -186,8 +194,9 @@ const PerfilPage: React.FC = () => {
                 />
               </div>
               <div className="form-group">
-                <label>Carrera</label>
+                <label htmlFor="carrera">Carrera</label>
                 <input
+                  id="carrera"
                   type="text"
                   value={user?.carrera || ""}
                   onChange={(e) =>
@@ -212,24 +221,27 @@ const PerfilPage: React.FC = () => {
             <h2>Cambiar Contraseña</h2>
             <form onSubmit={handlePasswordSubmit}>
               <div className="form-group">
-                <label>Contraseña Actual</label>
+                <label htmlFor="current-password">Contraseña Actual</label>
                 <input
+                  id="current-password"
                   type="password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                 />
               </div>
               <div className="form-group">
-                <label>Nueva Contraseña</label>
+                <label htmlFor="new-password">Nueva Contraseña</label>
                 <input
+                  id="new-password"
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                 />
               </div>
               <div className="form-group">
-                <label>Confirmar Contraseña</label>
+                <label htmlFor="confirm-password">Confirmar Contraseña</label>
                 <input
+                  id="confirm-password"
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}

@@ -45,8 +45,8 @@ export interface EstadisticasCalificaciones {
 }
 
 function generateUUID(): string {
-  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
-    const r = (Math.random() * 16) | 0;
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replaceAll(/[xy]/g, function (c) {
+    const r = Math.trunc(Math.random() * 16);
     const v = c === "x" ? r : (r & 0x3) | 0x8;
     return v.toString(16);
   });
@@ -74,7 +74,7 @@ function mapToComentario(item: ComentarioAPI) {
 export async function getCalificacionesLibro(idLibro: string) {
   const data = await apiFetch(`/api/calificacion?id_libro=${idLibro}`);
   if (!Array.isArray(data)) return [];
-  return data.map(mapToComentario);
+  return data.map((item) => mapToComentario(item));
 }
 
 export async function crearCalificacion(
@@ -118,7 +118,7 @@ export async function crearCalificacion(
         }),
       });
     } catch (e) {
-      const err = e as unknown as { message?: string };
+      const err = e as { message?: string };
       throw new Error(
         err.message || "No puedes comentar sin un intercambio previo."
       );
@@ -193,10 +193,10 @@ export async function eliminarCalificacion(id: string) {
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function likeCalificacion(_?: string) {
-  return Promise.resolve();
+  return undefined;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export async function dislikeCalificacion(_?: string) {
-  return Promise.resolve();
+  return undefined;
 }

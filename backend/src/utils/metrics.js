@@ -1,12 +1,10 @@
 
 class Metrics {
-  constructor() {
-    this.requestCount = 0;
-    this.errorCount = 0;
-    this.activeRequests = 0;
-    this.responseTimes = [];
-    this.startTime = Date.now();
-  }
+  requestCount = 0;
+  errorCount = 0;
+  activeRequests = 0;
+  responseTimes = [];
+  startTime = Date.now();
 
   // Registrar inicio de request
   startRequest() {

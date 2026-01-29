@@ -1,17 +1,37 @@
-importScripts("https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js");
-importScripts("https://www.gstatic.com/firebasejs/9.6.10/firebase-messaging-compat.js");
+importScripts(
+  "https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js",
+  "https://www.gstatic.com/firebasejs/9.6.10/firebase-messaging-compat.js"
+);
 
-// Firebase config is passed from the main app via global scope
-// This ensures secrets are not hardcoded in public files
-if (typeof FIREBASE_CONFIG === 'undefined') {
-  console.error('FIREBASE_CONFIG not available in Service Worker');
-} else {
+// Firebase config is passed from the main app via postMessage
+let FIREBASE_CONFIG = null;
+
+// Listen for messages from main thread
+globalThis.addEventListener('message', (event) => {
+  if (event.data.type === 'FIREBASE_CONFIG') {
+    FIREBASE_CONFIG = event.data.config;
+    if (FIREBASE_CONFIG) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+    }
+  }
+});
+
+// Initialize Firebase if config is already available (shouldn't happen but just in case)
+if (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG !== null) {
   firebase.initializeApp(FIREBASE_CONFIG);
 }
 
-const messaging = firebase.messaging();
+// Get messaging instance (will be created when config is received)
+const getMessaging = () => {
+  try {
+    return firebase.messaging();
+  } catch (err) {
+    console.warn('Firebase messaging not ready yet', err);
+    return null;
+  }
+};
 
-self.addEventListener("push", (event) => {
+globalThis.addEventListener("push", (event) => {
 
   const raw = event.data.json();
   const data = raw.data || {};
@@ -56,11 +76,11 @@ self.addEventListener("push", (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(title, options)
+    globalThis.registration.showNotification(title, options)
   );
 });
 
-self.addEventListener("notificationclick", (event) => {
+globalThis.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
   const url = "/mensajes";

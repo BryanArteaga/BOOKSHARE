@@ -19,11 +19,11 @@ const isDevelopment = import.meta.env.DEV;
 
 class FrontendLogger {
   private logs: LogEntry[] = [];
-  private maxLogs = 100;
-  private sessionId = this.generateSessionId();
+  private readonly maxLogs = 100;
+  private readonly sessionId = this.generateSessionId();
 
   private generateSessionId(): string {
-    return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+    return `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`;
   }
 
   private formatTimestamp(): string {
@@ -33,7 +33,7 @@ class FrontendLogger {
   private getContext() {
     return {
       userAgent: navigator.userAgent,
-      url: window.location.href,
+      url: globalThis.location.href,
       sessionId: this.sessionId,
     };
   }

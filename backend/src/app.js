@@ -30,9 +30,8 @@ const mockSupabaseMiddleware = (req, res, next) => {
     };
     
     // Configurar el método de resolución para retornar arrays vacíos por defecto
-    mockQuery.then = function(onFulfilled, onRejected) {
-      return Promise.resolve({ data: [], error: null }).then(onFulfilled, onRejected);
-    };
+    const mockPromise = Promise.resolve({ data: [], error: null });
+    Object.assign(mockQuery, mockPromise);
     
     const mockSupabase = {
       from: () => ({ ...mockQuery })

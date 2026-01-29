@@ -5,16 +5,20 @@ import rateLimit from 'express-rate-limit';
 import logger from '../utils/logger.js';
 
 // CORS configuration - Restringido a dominios específicos
+const getOriginConfig = () => {
+  if (process.env.NODE_ENV === 'test') return true;
+  if (process.env.NODE_ENV === 'development') {
+    return ['http://localhost:5173', 'http://localhost:3000', 'http://127.0.0.1'];
+  }
+  return [
+    'bookshare-enathcaeb6ejhncv.eastus-01.azurewebsites.net',
+    'bookshare-backen-fccjambubrbwhshp.eastus-01.azurewebsites.net'
+  ];
+};
+
 export const corsConfig = {
   // En desarrollo y test, permite localhost y cualquier origen en test
-  origin: (process.env.NODE_ENV === 'test')
-    ? true // En test, permitir todos los orígenes para facilitar testing
-    : (process.env.NODE_ENV === 'development')
-    ? ['http://localhost:5173', 'http://localhost:3000', 'http://127.0.0.1']
-    : [
-        'bookshare-enathcaeb6ejhncv.eastus-01.azurewebsites.net',
-        'bookshare-backen-fccjambubrbwhshp.eastus-01.azurewebsites.net'
-      ],
+  origin: getOriginConfig(),
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],

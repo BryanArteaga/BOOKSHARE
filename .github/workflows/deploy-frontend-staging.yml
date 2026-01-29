@@ -1,7 +1,7 @@
 name: Deploy Frontend to Staging
 
-# TEMPORALMENTE DESHABILITADO - Vercel CLI tiene problemas en GitHub Actions
-# TODO: Investigar y usar GitHub Action oficial de Vercel
+# Deshabilitado: Vercel CLI tiene problemas en GitHub Actions
+# Usar GitHub Action oficial de Vercel o workflow manual
 on:
   workflow_dispatch:
 

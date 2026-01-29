@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import logger from '../utils/logger.js';
 
 const supabaseAuth = createClient(
   process.env.SUPABASE_URL,
@@ -19,15 +20,15 @@ export const register = async (req, res) => {
     });
 
     if (authError) {
-      console.error('Error de autenticación error:', authError);
+      logger.error('Error de autenticación en registro:', authError);
       return res.status(400).json({ error: authError.message || authError });
     }
 
     const user = authData?.user;
-    console.log('Usuario Creado:', user?.id);
+    logger.info('Usuario Creado:', user?.id);
 
     if (!user || !user.id) {
-      console.error('No se obtuvo user.id tras signUp:', authData);
+      logger.error('No se obtuvo user.id tras signUp:', authData);
       return res.status(500).json({ error: 'No se obtuvo user.id tras signUp' });
     }
     
@@ -44,11 +45,11 @@ export const register = async (req, res) => {
       .select();
 
     if (insertError) {
-      console.error('Error insertando en tabla usuario:', insertError);
+      logger.error('Error insertando en tabla usuario:', insertError);
       return res.status(500).json({ error: insertError.message || insertError });
     }
 
-    console.log('Usuario insertado en tabla usuario:', inserted);
+    logger.info('Usuario insertado en tabla usuario:', inserted);
 
     return res.status(201).json({
       message: 'Usuario registrado exitosamente',
@@ -56,7 +57,7 @@ export const register = async (req, res) => {
       profile: inserted?.[0] ?? null
     });
   } catch (err) {
-    console.error('Register controller exception:', err);
+    logger.error('Register controller exception:', err);
     return res.status(500).json({ error: err.message || err });
   }
 };
@@ -87,7 +88,7 @@ export const login = async (req, res) => {
       expires_in: session.expires_in
     });
   } catch (error) {
-    console.error('Error en login:', error.message);
+    logger.error('Error en login:', error.message);
     res.status(400).json({ error: error.message });
   }
 };
@@ -129,7 +130,7 @@ export const cambiarPassword = async (req, res) => {
     });
 
     if (error) {
-      console.error("Error al enviar correo:", error);
+      logger.error("Error al enviar correo:", error);
       return res.status(400).json({ error: error.message });
     }
 
@@ -137,7 +138,7 @@ export const cambiarPassword = async (req, res) => {
       message: "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.",
     });
   } catch (err) {
-    console.error("cambiarPassword error:", err);
+    logger.error("cambiarPassword error:", err);
     return res.status(500).json({ error: "Error interno del servidor" });
   }
 };
@@ -153,7 +154,7 @@ export const nuevaPassword = async (req, res) => {
     });
 
     if (sessionError) {
-      console.error("Error al establecer sesión:", sessionError);
+      logger.error("Error al establecer sesión:", sessionError);
       return res.status(401).json({ error: "Token inválido o expirado" });
     }
 
@@ -162,13 +163,13 @@ export const nuevaPassword = async (req, res) => {
     });
 
     if (updateError) {
-      console.error("Error al actualizar contraseña:", updateError);
+      logger.error("Error al actualizar contraseña:", updateError);
       return res.status(400).json({ error: updateError.message });
     }
 
     return res.status(200).json({ message: "Contraseña actualizada exitosamente" });
   } catch (err) {
-    console.error("resetPassword error:", err);
+    logger.error("resetPassword error:", err);
     return res.status(500).json({ error: "Error interno del servidor" });
   }
 };

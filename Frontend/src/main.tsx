@@ -2,15 +2,43 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./index.css";
+import { logger } from "./utils/logger";
+import setupFetchInterceptor from "./utils/fetchInterceptor";
+import ErrorBoundary from "./utils/ErrorBoundary";
+
+// Inicializar logger
+logger.info("BookShare App iniciando", {
+  userAgent: navigator.userAgent,
+  timestamp: new Date().toISOString(),
+});
+
+// Inicializar interceptor de fetch
+setupFetchInterceptor();
+logger.debug("Fetch interceptor activado");
+
+// Registrar global error handler
+window.addEventListener('error', (event) => {
+  logger.error('Uncaught JavaScript Error', {}, event.error);
+});
+
+window.addEventListener('unhandledrejection', (event) => {
+  logger.error('Unhandled Promise Rejection', {}, event.reason);
+});
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/firebase-messaging-sw.js")
-    .then(() => console.log("SW registrado correctamente"))
-    .catch(err => console.error("Error registrando SW:", err));
+    .then(() => {
+      logger.info("Service Worker registrado correctamente");
+    })
+    .catch(err => {
+      logger.error("Error registrando Service Worker", {}, err);
+    });
 }
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
-  <BrowserRouter>
-    <App />
-  </BrowserRouter>
+  <ErrorBoundary>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </ErrorBoundary>
 );

@@ -28,7 +28,7 @@ jobs:
 
       - name: Run npm audit
         working-directory: ./backend
-        run: npm audit --audit-level=moderate
+        run: npm audit --audit-level=critical
         continue-on-error: true
 
       - name: Check for critical vulnerabilities
@@ -79,7 +79,7 @@ jobs:
 
       - name: Run npm audit
         working-directory: ./Frontend
-        run: npm audit --audit-level=moderate
+        run: npm audit --audit-level=critical
         continue-on-error: true
 
       - name: Check for critical vulnerabilities

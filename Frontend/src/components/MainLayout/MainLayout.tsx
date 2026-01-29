@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "../Sidebar/Sidebar";
 import "./MainLayout.css";
-import { getFCMToken, onMessageListener } from "../../firebase";
+import { getFCMToken, onMessageListener, type MessagePayload } from "../../firebase";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
@@ -19,17 +19,17 @@ async function registerFCMToken(userId: string, token: string, storedToken: stri
     }
   );
 
-  if (!response.ok) {
+  if (response.ok) {
+    console.log("Token FCM enviado al backend.");
+  } else {
     console.error(
       "Error en backend al guardar token:",
       await response.text()
     );
-  } else {
-    console.log("Token FCM enviado al backend.");
   }
 }
 
-function handleNotification(payload: any) {
+function handleNotification(payload: MessagePayload) {
   // Sonido
   const audio = new Audio("/sounds/notification-sound.mp3");
   audio.play().catch(() => {

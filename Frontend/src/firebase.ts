@@ -1,5 +1,7 @@
 import { initializeApp } from "firebase/app";
-import { getMessaging, getToken, onMessage, type MessagePayload, } from "firebase/messaging";
+import { getMessaging, getToken, onMessage, type MessagePayload } from "firebase/messaging";
+
+export type { MessagePayload } from "firebase/messaging";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,

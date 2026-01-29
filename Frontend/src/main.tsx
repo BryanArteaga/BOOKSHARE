@@ -30,7 +30,8 @@ if ("serviceWorker" in navigator) {
     await navigator.serviceWorker.register("/firebase-messaging-sw.js");
     logger.info("Service Worker registrado correctamente");
   } catch (err) {
-    logger.error("Error registrando Service Worker", {}, err);
+    const error = err instanceof Error ? err : new Error(String(err));
+    logger.error("Error registrando Service Worker", {}, error);
   }
 }
 

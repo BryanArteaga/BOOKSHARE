@@ -39,12 +39,14 @@ jobs:
           HIGH=$(echo $AUDIT_OUTPUT | jq '.metadata.vulnerabilities.high // 0')
           
           if [ "$CRITICAL" -gt 0 ]; then
-            echo "CRITICAL: $CRITICAL vulnerabilidades críticas encontradas"
+            echo "❌ CRITICAL: $CRITICAL vulnerabilidades críticas encontradas"
             exit 1
           fi
           
           if [ "$HIGH" -gt 0 ]; then
-            echo "WARNING: $HIGH vulnerabilidades altas encontradas"
+            echo "⚠️  WARNING: $HIGH vulnerabilidades altas encontradas"
+          else
+            echo "✅ No vulnerabilidades críticas encontradas"
           fi
 
       - name: Generate npm audit report
@@ -88,12 +90,14 @@ jobs:
           HIGH=$(echo $AUDIT_OUTPUT | jq '.metadata.vulnerabilities.high // 0')
           
           if [ "$CRITICAL" -gt 0 ]; then
-            echo "CRITICAL: $CRITICAL vulnerabilidades críticas encontradas"
+            echo "❌ CRITICAL: $CRITICAL vulnerabilidades críticas encontradas"
             exit 1
           fi
           
           if [ "$HIGH" -gt 0 ]; then
-            echo "WARNING: $HIGH vulnerabilidades altas encontradas"
+            echo "⚠️  WARNING: $HIGH vulnerabilidades altas encontradas"
+          else
+            echo "✅ No vulnerabilidades críticas encontradas"
           fi
 
       - name: Generate npm audit report

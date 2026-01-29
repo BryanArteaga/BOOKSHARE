@@ -9,7 +9,7 @@ interface LogEntry {
   timestamp: string;
   level: LogLevel;
   message: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
   userAgent?: string;
   url?: string;
   userId?: string;
@@ -41,7 +41,7 @@ class FrontendLogger {
   private createLogEntry(
     level: LogLevel,
     message: string,
-    metadata?: Record<string, any>
+    metadata?: Record<string, unknown>
   ): LogEntry {
     return {
       timestamp: this.formatTimestamp(),
@@ -78,25 +78,25 @@ class FrontendLogger {
     }
   }
 
-  debug(message: string, metadata?: Record<string, any>): void {
+  debug(message: string, metadata?: Record<string, unknown>): void {
     const entry = this.createLogEntry('DEBUG', message, metadata);
     this.logToConsole(entry);
     this.storeLog(entry);
   }
 
-  info(message: string, metadata?: Record<string, any>): void {
+  info(message: string, metadata?: Record<string, unknown>): void {
     const entry = this.createLogEntry('INFO', message, metadata);
     this.logToConsole(entry);
     this.storeLog(entry);
   }
 
-  warn(message: string, metadata?: Record<string, any>): void {
+  warn(message: string, metadata?: Record<string, unknown>): void {
     const entry = this.createLogEntry('WARN', message, metadata);
     this.logToConsole(entry);
     this.storeLog(entry);
   }
 
-  error(message: string, metadata?: Record<string, any>, error?: Error): void {
+  error(message: string, metadata?: Record<string, unknown>, error?: Error): void {
     const entry = this.createLogEntry('ERROR', message, {
       ...metadata,
       errorMessage: error?.message,
@@ -107,12 +107,12 @@ class FrontendLogger {
   }
 
   // Tracking de eventos de usuario
-  trackEvent(eventName: string, data?: Record<string, any>): void {
+  trackEvent(eventName: string, data?: Record<string, unknown>): void {
     this.info(`User Event: ${eventName}`, data);
   }
 
   // Tracking de performance
-  trackPerformance(metricName: string, duration: number, metadata?: Record<string, any>): void {
+  trackPerformance(metricName: string, duration: number, metadata?: Record<string, unknown>): void {
     this.debug(`Performance: ${metricName}`, {
       duration: `${duration.toFixed(2)}ms`,
       ...metadata,

@@ -17,7 +17,7 @@ globalThis.addEventListener('message', (event) => {
 });
 
 // Initialize Firebase if config is already available (shouldn't happen but just in case)
-if (typeof FIREBASE_CONFIG !== 'undefined' && FIREBASE_CONFIG !== null) {
+if (FIREBASE_CONFIG !== undefined && FIREBASE_CONFIG !== null) {
   firebase.initializeApp(FIREBASE_CONFIG);
 }
 

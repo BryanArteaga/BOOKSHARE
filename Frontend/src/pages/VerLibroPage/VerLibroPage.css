@@ -120,7 +120,7 @@
 }
 .libro-disponible-badge.no-disponible {
   background: linear-gradient(135deg, #fdeeee 0%, #fdd7d7 100%);
-  color: #d93025;
+  color: #8b0000;
   border: 1px solid #f5b9b9;
 }
 

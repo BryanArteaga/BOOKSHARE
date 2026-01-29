@@ -19,7 +19,13 @@ const levels = {
 };
 
 // Determinar nivel actual según ambiente
-const currentLevel = isTesting ? levels.ERROR : (isDevelopment ? levels.DEBUG : levels.INFO);
+const currentLevel = getDevelopmentLevel();
+
+function getDevelopmentLevel() {
+  if (isTesting) return levels.ERROR;
+  if (isDevelopment) return levels.DEBUG;
+  return levels.INFO;
+}
 
 const formatTimestamp = () => new Date().toISOString();
 

@@ -1,10 +1,10 @@
 import logger from './logger';
 
-const originalFetch = window.fetch;
+const originalFetch = globalThis.fetch;
 
 export const setupFetchInterceptor = () => {
-  window.fetch = function (resource: RequestInfo | URL, config?: RequestInit) {
-    const url = typeof resource === 'string' ? resource : resource.toString();
+  globalThis.fetch = function (resource: RequestInfo | URL, config?: RequestInit) {
+    const url = typeof resource === 'string' ? resource : String(resource);
     const method = (config?.method || 'GET').toUpperCase();
     const startTime = performance.now();
 

@@ -11,28 +11,30 @@ const firebaseConfig = {
   measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
-// Pass Firebase config to Service Worker
-if (typeof window !== 'undefined' && navigator.serviceWorker) {
-  navigator.serviceWorker.ready.then((registration) => {
-    // Comunicar el config al SW
-    if (registration.active) {
-      registration.active.postMessage({
-        type: 'FIREBASE_CONFIG',
-        config: firebaseConfig
-      });
-    }
-  }).catch(() => {
-    // SW no está listo, no es crítico
-  });
-}
-
 // Hacer el config disponible globalmente para el SW
 declare global {
   interface Window {
     FIREBASE_CONFIG: typeof firebaseConfig;
   }
 }
-window.FIREBASE_CONFIG = firebaseConfig;
+globalThis.window.FIREBASE_CONFIG = firebaseConfig;
+
+// Pass Firebase config to Service Worker
+if (globalThis.navigator?.serviceWorker?.controller) {
+  globalThis.navigator.serviceWorker.controller.postMessage({
+    type: 'FIREBASE_CONFIG',
+    config: firebaseConfig
+  });
+}
+
+globalThis.navigator?.serviceWorker?.addEventListener('controllerchange', () => {
+  if (globalThis.navigator.serviceWorker.controller) {
+    globalThis.navigator.serviceWorker.controller.postMessage({
+      type: 'FIREBASE_CONFIG',
+      config: firebaseConfig
+    });
+  }
+});
 
 const app = initializeApp(firebaseConfig);
 export const messaging = getMessaging(app);

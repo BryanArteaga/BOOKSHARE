@@ -17,22 +17,21 @@ setupFetchInterceptor();
 logger.debug("Fetch interceptor activado");
 
 // Registrar global error handler
-window.addEventListener('error', (event) => {
+globalThis.addEventListener('error', (event) => {
   logger.error('Uncaught JavaScript Error', {}, event.error);
 });
 
-window.addEventListener('unhandledrejection', (event) => {
+globalThis.addEventListener('unhandledrejection', (event) => {
   logger.error('Unhandled Promise Rejection', {}, event.reason);
 });
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/firebase-messaging-sw.js")
-    .then(() => {
-      logger.info("Service Worker registrado correctamente");
-    })
-    .catch(err => {
-      logger.error("Error registrando Service Worker", {}, err);
-    });
+  try {
+    await navigator.serviceWorker.register("/firebase-messaging-sw.js");
+    logger.info("Service Worker registrado correctamente");
+  } catch (err) {
+    logger.error("Error registrando Service Worker", {}, err);
+  }
 }
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

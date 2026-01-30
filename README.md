@@ -1,5 +1,16 @@
 # BOOKSHARE - INTERCAMBIO DE LIBROS ENTRE ESTUDIANTES
 
+## Documentación Técnica
+
+Para información técnica completa, consulta los documentos en la carpeta `/docs`:
+
+- [Documentación de API](docs/API_DOCUMENTATION.md) - Referencia completa de endpoints REST
+- [Guía de Contribución](docs/CONTRIBUTION_GUIDE.md) - Setup local y proceso de desarrollo
+- [Decisiones Arquitectónicas (ADRs)](docs/ADR.md) - Decisiones técnicas del proyecto
+- [Estrategia de Backup/Rollback](docs/BACKUP_ROLLBACK_STRATEGY.md) - Plan de operaciones
+
+---
+
 ## Visión General
 
 BOOKSHARE es una plataforma digital diseñada específicamente para estudiantes de la Universidad Laica Eloy Alfaro de Manabí (ULEAM) que facilita el intercambio, préstamo y compartición de libros de texto, reduciendo significativamente los costos asociados a materiales académicos especializados.

@@ -15,3 +15,22 @@ router.put("/:id", verifySupabaseToken, actualizarUsuario);
 router.delete("/:id", verifySupabaseToken, eliminarUsuario);
 
 export default router;
+
+/**
+ * @openapi
+ * /api/usuarios/{id}:
+ *   get:
+ *     summary: Obtener usuario por ID
+ *     tags: [Usuarios]
+ *   put:
+ *     summary: Actualizar información del usuario
+ *     tags: [Usuarios]
+ *   delete:
+ *     summary: Eliminar usuario
+ *     tags: [Usuarios]
+ *
+ * /api/usuarios/{id}/perfil-completo:
+ *   get:
+ *     summary: Obtener perfil del usuario con calificaciones
+ *     tags: [Usuarios]
+ */

@@ -35,3 +35,16 @@ router.post('/reset', (req, res) => {
 });
 
 export default router;
+
+/**
+ * @openapi
+ * /api/metrics:
+ *   get:
+ *     summary: Obtener métricas actuales de la aplicación
+ *     tags: [Métricas]
+ *
+ * /api/metrics/reset:
+ *   post:
+ *     summary: Resetear métricas de la aplicación (solo desarrollo)
+ *     tags: [Métricas]
+ */

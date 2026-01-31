@@ -25,3 +25,47 @@ router.post('/chat/:chatId/propuesta', verifySupabaseToken, enviarPropuesta);
 router.post('/mensaje/:id_mensaje/responder', verifySupabaseToken, responderPropuesta);
 
 export default router;
+
+/**
+ * @openapi
+ * /api/mensaje:
+ *   post:
+ *     summary: Crear un nuevo mensaje
+ *     tags: [Mensajes]
+ *
+ * /api/mensaje/chat/{chatId}/mensajes:
+ *   post:
+ *     summary: Enviar un mensaje a un chat
+ *     tags: [Mensajes]
+ *
+ * /api/mensaje/{id_chat}:
+ *   get:
+ *     summary: Obtener mensajes por chat
+ *     tags: [Mensajes]
+ *
+ * /api/mensaje/{id_mensaje}:
+ *   delete:
+ *     summary: Eliminar un mensaje
+ *     tags: [Mensajes]
+ *
+ * /api/mensaje/marcar-leidos/{id_chat}:
+ *   put:
+ *     summary: Marcar mensajes como leídos en un chat
+ *     tags: [Mensajes]
+ *
+ * /api/mensaje/no-leidos/{id_usuario}:
+ *   get:
+ *     summary: Obtener mensajes no leídos por usuario
+ *     tags: [Mensajes]
+ *
+ * /api/mensaje/chat/{chatId}/propuesta:
+ *   post:
+ *     summary: Enviar una propuesta en un chat
+ *     tags: [Mensajes]
+ *
+ * /api/mensaje/mensaje/{id_mensaje}/responder:
+ *   post:
+ *     summary: Responder a una propuesta
+ *     tags: [Mensajes]
+ */
+

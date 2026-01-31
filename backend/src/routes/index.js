@@ -19,3 +19,24 @@ router.use('/mensaje', mensajeRoutes)
 router.use('/chat', chatRoutes)
 router.use('/notificaciones', notificationRoutes);
 export default router;
+
+/**
+ * @openapi
+ * tags:
+ *   - name: Autenticación
+ *     description: Gestión de registro y login de usuarios
+ *   - name: Usuarios
+ *     description: Operaciones relacionadas con usuarios
+ *   - name: Libros
+ *     description: Gestión de libros
+ *   - name: Calificaciones
+ *     description: Gestión de calificaciones de libros
+ *   - name: Intercambios
+ *     description: Gestión de intercambios entre usuarios
+ *   - name: Mensajes
+ *     description: Envío y recepción de mensajes
+ *   - name: Chats
+ *     description: Gestión de chats entre usuarios
+ *   - name: Notificaciones
+ *     description: Gestión de notificaciones del sistema
+ */

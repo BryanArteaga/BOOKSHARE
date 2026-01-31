@@ -16,3 +16,27 @@ router.get('/:id', verifySupabaseToken, obtenerChatPorId)
 router.delete('/:id', verifySupabaseToken, borrarChat)
 
 export default router
+
+/**
+ * @openapi
+ * /api/chats/buscar:
+ *   get:
+ *     summary: Obtener chat entre dos usuarios
+ *     tags: [Chats]
+ *
+ * /api/chats:
+ *   get:
+ *     summary: Listar chats del usuario autenticado
+ *     tags: [Chats]
+ *   post:
+ *     summary: Crear un nuevo chat
+ *     tags: [Chats]
+ *
+ * /api/chats/{id}:
+ *   get:
+ *     summary: Obtener un chat por ID
+ *     tags: [Chats]
+ *   delete:
+ *     summary: Eliminar un chat
+ *     tags: [Chats]
+ */

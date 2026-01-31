@@ -1,3 +1,5 @@
+import swaggerUi from 'swagger-ui-express';
+import swaggerSpec from './swagger.js';
 import express from 'express';
 import dotenv from 'dotenv';
 import router from './routes/index.js';
@@ -59,6 +61,9 @@ app.use(mockSupabaseMiddleware);
 
 // Aplicar middleware de métricas a todos los requests
 app.use(metricsMiddleware);
+
+// Documentación Swagger
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Rutas principales
 app.use('/api', router);

@@ -19,3 +19,24 @@ router.delete('/:id', verifySupabaseToken, borrarLibro)
 
 export default router
 
+/**
+ * @openapi
+ * /api/libros:
+ *   get:
+ *     summary: Obtener todos los libros del usuario
+ *     tags: [Libros]
+ *   post:
+ *     summary: Crear un nuevo libro
+ *     tags: [Libros]
+ *
+ * /api/libros/{id}:
+ *   get:
+ *     summary: Obtener un libro por ID
+ *     tags: [Libros]
+ *   put:
+ *     summary: Actualizar un libro
+ *     tags: [Libros]
+ *   delete:
+ *     summary: Eliminar un libro
+ *     tags: [Libros]
+ */

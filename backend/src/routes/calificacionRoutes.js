@@ -25,3 +25,36 @@ router.put('/:id', verifySupabaseToken, actualizarCalificacion)
 router.delete('/:id', verifySupabaseToken, borrarCalificacion)
 
 export default router
+
+/**
+ * @openapi
+ * /api/calificaciones:
+ *   get:
+ *     summary: Obtener todas las calificaciones
+ *     tags: [Calificaciones]
+ *   post:
+ *     summary: Crear una nueva calificación
+ *     tags: [Calificaciones]
+ *
+ * /api/calificaciones/validar:
+ *   post:
+ *     summary: Validar una calificación
+ *     tags: [Calificaciones]
+ *
+ * /api/calificaciones/usuario/{id}:
+ *   get:
+ *     summary: Obtener calificaciones por usuario
+ *     tags: [Calificaciones]
+ *
+ * /api/calificaciones/{id}:
+ *   get:
+ *     summary: Obtener una calificación por ID
+ *     tags: [Calificaciones]
+ *   put:
+ *     summary: Actualizar una calificación
+ *     tags: [Calificaciones]
+ *   delete:
+ *     summary: Eliminar una calificación
+ *     tags: [Calificaciones]
+ */
+

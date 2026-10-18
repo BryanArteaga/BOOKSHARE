@@ -1,225 +1,213 @@
-# BOOKSHARE - INTERCAMBIO DE LIBROS ENTRE ESTUDIANTES
+<div align="center">
 
-## Documentación Técnica
+# 📚 BOOKSHARE
 
-Para información técnica completa, consulta los documentos en la carpeta `/docs`:
+**Plataforma de intercambio y préstamo de libros entre estudiantes de la ULEAM**
 
-- [Documentación de API](docs/API_DOCUMENTATION.md) - Referencia completa de endpoints REST
-- [Guía de Contribución](docs/CONTRIBUTION_GUIDE.md) - Setup local y proceso de desarrollo
-- [Decisiones Arquitectónicas (ADRs)](docs/ADR.md) - Decisiones técnicas del proyecto
-- [Estrategia de Backup/Rollback](docs/BACKUP_ROLLBACK_STRATEGY.md) - Plan de operaciones
+[![Backend CI](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/Backend-ci.yml/badge.svg)](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/Backend-ci.yml)
+[![Frontend CI](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/Frontend-ci.yml/badge.svg)](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/Frontend-ci.yml)
+[![Security Audit](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/security-audit.yml/badge.svg)](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/security-audit.yml)
+[![Node](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![Tests](https://img.shields.io/badge/tests-106%20passed-brightgreen)](#-pruebas)
+
+</div>
 
 ---
 
-## Visión General
+## 📖 Acerca del proyecto
 
-BOOKSHARE es una plataforma digital diseñada específicamente para estudiantes de la Universidad Laica Eloy Alfaro de Manabí (ULEAM) que facilita el intercambio, préstamo y compartición de libros de texto, reduciendo significativamente los costos asociados a materiales académicos especializados.
+BOOKSHARE conecta a estudiantes que tienen libros que ya no usan con compañeros que los
+necesitan. Resuelve un problema concreto: los textos universitarios son caros, se usan un solo
+semestre y después quedan guardados.
 
-## Descripción del Problema
+A diferencia de los grupos de WhatsApp o el marketplace genérico, BOOKSHARE ofrece **verificación
+académica**, búsqueda por materia e historial de intercambios con calificaciones.
 
-Los estudiantes universitarios adquieren libros de texto costosos que generalmente se utilizan únicamente durante un semestre académico. Una vez concluido el período de estudio, estos libros permanecen sin uso, representando una inversión económica ineficiente y un desperdicio de recursos. Las alternativas actuales para resolver este problema presentan limitaciones significativas: plataformas genéricas como Facebook Marketplace carecen de verificación académica, los préstamos informales entre amigos son lentos e imprecisos, y recurrir a descargas de fuentes no verificadas expone a los estudiantes a riesgos de seguridad y virus.
+> El análisis completo de problema, hipótesis y estrategia de MVP está en
+> [`docs/PRODUCT_BRIEF.md`](docs/PRODUCT_BRIEF.md).
 
-## Audience Objetivo
+## ✨ Funcionalidades
 
-Estudiantes activos de la ULEAM que requieren libros especializados para sus carreras pero disponen de recursos económicos limitados para adquirir estas publicaciones.
+| Módulo | Descripción |
+|---|---|
+| 🔐 **Autenticación** | Registro con perfil estudiantil, login, recuperación de contraseña y verificación por correo |
+| 📖 **Gestión de libros** | Publicar, editar y eliminar libros con fotos (Supabase Storage) |
+| 🔍 **Búsqueda** | Filtros por título, autor y materia |
+| 🔄 **Intercambios** | Solicitudes de préstamo o intercambio: pendientes, aceptadas, rechazadas, devueltas |
+| ⭐ **Calificaciones** | Sistema de estrellas y comentarios sobre intercambios completados |
+| 💬 **Chat** | Mensajería en tiempo real con propuestas de intercambio embebidas |
+| 🔔 **Notificaciones** | Push vía Firebase Cloud Messaging + canal realtime en Supabase |
+| 📊 **Métricas** | Endpoint `/api/metrics` con estadísticas de uso de la API |
 
-## Hipótesis de Valor
+## 🛠️ Stack tecnológico
 
-Creemos que los estudiantes de la ULEAM utilizarán una plataforma para intercambiar libros físicos porque les permite ahorrar dinero significativamente y reduce el tiempo de búsqueda de días (mediante consultas en grupos de WhatsApp y contacto directo con compañeros) a minutos a través de una interfaz centralizada y verificada.
+**Backend** — Node.js · Express 5 · PostgreSQL (Supabase) · JWT · Joi · Helmet ·
+express-rate-limit · Multer · Firebase Admin · Swagger
 
-## Estrategia de MVP
+**Frontend** — React 19 · TypeScript · Vite · Zustand · React Router · Supabase JS ·
+Firebase Messaging · Toastify
 
-### Propuesta de MVP
+**Infraestructura & DevOps** — Docker Compose · GitHub Actions (CI, CD, auditoría diaria) ·
+SonarCloud · Render (API) · Vercel (web)
 
-Se implementará una landing page que permita a estudiantes de la ULEAM visualizar libros disponibles, registrar su interés en títulos específicos y completar solicitudes de intercambio. Este enfoque permite validar la demanda del mercado antes de invertir recursos en sistemas complejos de chat y acuerdos de préstamo.
+**Calidad** — Jest + Supertest (backend) · Vitest + Testing Library (frontend) · ESLint
 
-### Validación Inicial
+## 🏗️ Arquitectura
 
-El MVP busca resolver el caso de uso más crítico: un estudiante publica un libro disponible, otros estudiantes lo buscan, lo encuentran mediante la plataforma, y se conectan directamente para coordinar el intercambio.
+```
+┌──────────────┐      ┌──────────────────┐      ┌─────────────────┐
+│   Frontend   │ ───▶ │   Backend API    │ ───▶ │    Supabase     │
+│ React + Vite │ HTTP │  Express + JWT   │      │ PostgreSQL/Auth │
+│    (SPA)     │      │                  │      │    Storage      │
+└──────┬───────┘      └────────┬─────────┘      └────────┬────────┘
+       │                       │                         │
+       │      ┌────────────────┴───────────┐             │
+       └────▶ │  Firebase Cloud Messaging  │ ◀───────────┘
+              │  (notificaciones push)     │   realtime
+              └────────────────────────────┘
+```
 
-### Criterio de Pivote
-
-Si después de dos meses de operación, menos del 15% de usuarios activos completa una solicitud de intercambio exitosa, se evaluará pivotar el sistema de conexión entre estudiantes, simplificar el proceso de acuerdo, o explorar modelos alternativos de interacción.
-
-### Usuarios Iniciales (Primeros 10)
-
-El MVP será validado inicialmente con los siguientes usuarios clave de la comunidad ULEAM:
-
-1. Alan - Compañero de clase
-2. Pedro - Amigo de carrera
-3. Eddu - Conocido de facultad
-4. Patricia - Amiga de medicina
-5. Mateo - Amigo de carrera
-6. Deny - Compañero de proyecto
-7. Anahi - Amiga de odontología
-8. Lema - Compañero de semestre
-9. Derly - Amigo de facultad
-10. Steven - Amigo de facultad
-
-Estos usuarios representan una muestra heterogénea de distintas carreras y facultades dentro de la ULEAM, permitiendo una validación multidisciplinaria de la hipótesis.
-
-## Requisitos Funcionales
-
-La plataforma BOOKSHARE implementa los siguientes requisitos funcionales principales:
-
-- **Registro de Usuarios con Perfil Estudiantil**: Sistema de autenticación que permite a los estudiantes crear cuentas con información personal y académica.
-- **Publicación de Libros Disponibles**: Funcionalidad para que los usuarios publiquen libros con detalles como título, autor, materia, estado de conservación, descripción y fotografía.
-- **Búsqueda de Libros**: Motor de búsqueda que permite filtrar libros por título, autor o materia.
-- **Sistema de Solicitudes de Intercambio o Préstamo**: Mecanismo para que los usuarios soliciten intercambios o préstamos de libros publicados por otros estudiantes.
-- **Calificación y Comentarios sobre Intercambios Realizados**: Sistema de retroalimentación que permite a los usuarios calificar y comentar sus experiencias con intercambios completados.
-- **Chat Simple entre Usuarios**: Comunicación en tiempo real para coordinar entregas y acuerdos entre estudiantes.
-
-## Tecnologías Utilizadas
-
-### Backend
-- **Node.js**: Entorno de ejecución para JavaScript en el servidor.
-- **Express.js**: Framework web para la construcción de la API REST.
-- **Supabase**: Plataforma de base de datos (PostgreSQL) y autenticación.
-- **Firebase Admin SDK**: Para el envío de notificaciones push.
-- **Multer**: Middleware para el manejo de archivos multipart/form-data (subida de imágenes).
-- **Joi**: Librería para validación de datos.
-- **JWT (jsonwebtoken)**: Para autenticación basada en tokens.
-- **Jest**: Framework de pruebas unitarias.
-- **ESLint**: Herramienta de linting para mantener la calidad del código.
-
-### Frontend
-- **React**: Librería para la construcción de interfaces de usuario.
-- **TypeScript**: Superset de JavaScript que añade tipado estático.
-- **Vite**: Herramienta de construcción y desarrollo rápido.
-- **React Router DOM**: Para el enrutamiento de la aplicación de una sola página (SPA).
-- **Supabase Client**: Cliente para interactuar con la base de datos y autenticación de Supabase.
-- **Firebase**: Para mensajería en tiempo real y notificaciones push.
-- **React Icons**: Conjunto de iconos para la interfaz de usuario.
-- **React Toastify**: Para notificaciones en la interfaz.
-- **Zustand**: Librería de gestión de estado.
-- **CSS**: Para el estilizado de componentes.
-
-### Infraestructura y Servicios
-- **Supabase**: Base de datos PostgreSQL, autenticación, almacenamiento de archivos y tiempo real.
-- **Firebase Cloud Messaging (FCM)**: Servicio de notificaciones push.
-
-## Arquitectura de la Aplicación
-
-La aplicación sigue una arquitectura cliente-servidor:
-
-- **Backend (API REST)**: Gestiona la lógica de negocio, autenticación, operaciones CRUD sobre libros, usuarios e intercambios, y comunicación con servicios externos como Supabase y Firebase.
-- **Frontend (SPA)**: Interfaz de usuario responsiva que consume la API del backend, maneja el estado local y proporciona una experiencia interactiva al usuario.
-- **Base de Datos**: Supabase proporciona una base de datos PostgreSQL con funcionalidades adicionales como autenticación integrada y almacenamiento de archivos.
-- **Notificaciones**: Firebase maneja el envío de notificaciones push a dispositivos móviles y web.
-
-## Instalación y Ejecución
-
-### Configuración del Backend
-1. Navegar al directorio `backend`:
-   ```
-   cd backend
-   ```
-2. Instalar dependencias:
-   ```
-   npm install
-   ```
-3. Configurar variables de entorno: Crear un archivo `.env` con las claves necesarias para Supabase, Firebase y otros servicios.
-4. Ejecutar en modo desarrollo:
-   ```
-   npm run dev
-   ```
-5. Para producción:
-   ```
-   npm start
-   ```
-6. Ejecutar pruebas:
-   ```
-   npm test
-   ```
-
-### Configuración del Frontend
-1. Navegar al directorio `Frontend`:
-   ```
-   cd Frontend
-   ```
-2. Instalar dependencias:
-   ```
-   npm install
-   ```
-3. Configurar variables de entorno: Crear un archivo `.env` con las claves de Supabase y Firebase.
-4. Ejecutar en modo desarrollo:
-   ```
-   npm run dev
-   ```
-
-### Despliegue con Docker
-Ambos directorios (`backend` y `Frontend`) incluyen archivos `Dockerfile` para contenedorización. Utilizar Docker Compose para orquestar los servicios si es necesario.
-
-## Funcionalidades Implementadas
-
-### Gestión de Usuarios
-- Registro y autenticación de usuarios mediante Supabase Auth.
-- Recuperación de contraseña.
-- Perfiles de usuario con información personal y académica.
-- Verificación de cuentas por correo electrónico.
-
-### Gestión de Libros
-- Publicación de libros con subida de imágenes a Supabase Storage.
-- Visualización de libros en una interfaz de cuadrícula responsiva.
-- Edición y eliminación de libros propios.
-- Búsqueda y filtrado por título, autor o materia.
-
-### Sistema de Intercambios
-- Solicitudes de intercambio o préstamo entre usuarios.
-- Gestión de solicitudes pendientes, aceptadas y rechazadas.
-- Historial de intercambios realizados.
-
-### Calificaciones y Comentarios
-- Sistema de calificación con estrellas para intercambios completados.
-- Comentarios textuales asociados a calificaciones.
-- Visualización de calificaciones en perfiles de usuario.
-
-### Comunicación
-- Chat en tiempo real entre usuarios utilizando Supabase Realtime.
-- Notificaciones push vía Firebase para eventos como nuevas solicitudes o mensajes.
-
-### Interfaz de Usuario
-- Diseño responsivo adaptable a dispositivos móviles y de escritorio.
-- Navegación intuitiva con barra lateral y enrutamiento.
-- Pantallas de carga y manejo de errores.
-- Página de presentación para usuarios no registrados.
-
-## Estructura del Proyecto
+## 📁 Estructura del repositorio
 
 ```
 BOOKSHARE/
-├── backend/
+├── backend/                  # API REST (Node + Express)
 │   ├── src/
-│   │   ├── app.js
-│   │   ├── config/
-│   │   ├── controllers/
-│   │   ├── middlewares/
-│   │   ├── routes/
-│   │   ├── schemas/
-│   │   └── service/
-│   ├── test/
-│   ├── package.json
-│   └── Dockerfile
-├── Frontend/
+│   │   ├── app.js            # Punto de entrada + middleware global
+│   │   ├── config/           # Clientes Supabase / realtime
+│   │   ├── controllers/      # Lógica de cada recurso
+│   │   ├── middlewares/      # Auth JWT, rate limit, CORS, métricas
+│   │   ├── routes/           # 8 routers · ~50 endpoints
+│   │   ├── schemas/          # Validación con Joi
+│   │   ├── service/          # Notificaciones, storage, realtime
+│   │   ├── swagger.js        # OpenAPI 3.0
+│   │   └── utils/            # Logger, métricas
+│   ├── test/                 # Tests de integración (Jest + Supertest)
+│   ├── Dockerfile
+│   └── .env.example
+├── Frontend/                 # SPA (React + TypeScript + Vite)
 │   ├── src/
-│   │   ├── api/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── store/
-│   │   └── ...
-│   ├── public/
-│   ├── package.json
-│   └── Dockerfile
-└── README.md
+│   │   ├── api/              # Capa de llamadas HTTP
+│   │   ├── components/       # UI reutilizable (BookCard, Sidebar, Modal…)
+│   │   ├── pages/            # 17 vistas (Login, Chats, MisIntercambios…)
+│   │   ├── store/            # Estado global con Zustand
+│   │   └── hooks/            # Hooks personalizados
+│   ├── Dockerfile
+│   └── .env.example
+├── docs/                     # Documentación técnica y de producto
+├── .github/workflows/        # 6 pipelines de CI/CD
+└── docker-compose.yml
 ```
 
-## Consideraciones de Seguridad
+## 🚀 Puesta en marcha
 
-- Autenticación basada en JWT con tokens de acceso y refresco.
-- Validación de entrada de datos en el backend utilizando Joi.
-- Almacenamiento seguro de archivos en Supabase Storage con URLs firmadas.
-- Protección contra ataques comunes como inyección SQL mediante el uso de consultas parametrizadas en Supabase.
+**Requisitos:** Node.js 18+, npm y (opcional) Docker.
 
-## Pruebas
+### 1. Backend
 
-El backend incluye pruebas unitarias utilizando Jest y Supertest para validar endpoints de la API. Ejecutar `npm test` en el directorio backend para correr las pruebas.
+```bash
+cd backend
+cp .env.example .env       # completa Supabase y Firebase
+npm install
+npm run dev                # http://localhost:3000
+```
+
+### 2. Frontend
+
+```bash
+cd Frontend
+cp .env.example .env       # completa Supabase, Firebase y VITE_API_URL
+npm install
+npm run dev                # http://localhost:5173
+```
+
+### 3. Con Docker
+
+```bash
+docker compose up --build
+```
+
+Levanta backend y frontend en red aislada. Cada servicio tiene su `.env.example`
+documentado con todas las variables requeridas.
+
+> 📌 **Las credenciales nunca se commitean.** Si `FIREBASE_SERVICE_ACCOUNT` no está definida,
+> el servidor arranca igual y solo quedan deshabilitadas las notificaciones push.
+
+## 🧪 Pruebas
+
+| Suite | Herramienta | Resultado |
+|---|---|---|
+| Backend | Jest + Supertest | **16/16 ✅** |
+| Frontend | Vitest + Testing Library | **90/90 ✅** |
+
+```bash
+# Backend (incluye cobertura)
+cd backend  && npm test
+
+# Frontend
+cd Frontend && npm run test
+```
+
+## 📡 API
+
+La API expone **~50 endpoints** documentados con OpenAPI 3.0:
+
+```
+/api/auth          registro, login, recuperación de contraseña
+/api/usuarios      perfiles y gestión de usuarios
+/api/libros        CRUD de libros + búsqueda
+/api/intercambio   solicitudes, aceptar, rechazar, devolver
+/api/calificacion  estrellas y comentarios
+/api/chat          mensajería y propuestas
+/api/mensaje       mensajes individuales
+/api/notificaciones  envío y consulta de notificaciones
+/api/metrics       métricas de uso
+```
+
+- Swagger UI: `GET /api-docs`
+- Referencia completa: [`docs/API_DOCUMENTATION.md`](docs/API_DOCUMENTATION.md)
+
+## ⚙️ CI/CD
+
+Seis pipelines en GitHub Actions:
+
+| Pipeline | Trigger | Qué hace |
+|---|---|---|
+| **Backend CI** | push/PR en `backend/**` | `npm ci` → lint → tests con cobertura → comenta el % en el PR |
+| **Frontend CI** | push/PR en `Frontend/**` | build (`tsc -b`) → lint → tests |
+| **Security Audit** | push/PR + **diario 02:00 UTC** | `npm audit` en ambos paquetes, falla solo con vulnerabilidades **críticas** |
+| **SonarCloud** | push/PR en `main`, `develop` | Análisis estático y de seguridad |
+| **Deploy Backend** | push en `main` | Deploy a staging en **Render** + health check |
+| **Deploy Frontend** | push en `main` | Deploy a staging en **Vercel** + health check |
+
+## 🔒 Seguridad
+
+- **JWT** con tokens de acceso y refresco
+- **Helmet** (headers HTTP seguros) + **CORS** con allowlist
+- **Rate limiting** global y límite estricto en `login`/`register`
+- **Joi** en todas las rutas de escritura (validación de entrada)
+- Consultas parametrizadas vía Supabase (sin concatenación SQL)
+- **Auditoría automática diaria** de dependencias con `npm audit`
+- Credenciales solo por variables de entorno, con `.env.example` versionado
+
+## 📚 Documentación
+
+| Documento | Contenido |
+|---|---|
+| [PRODUCT_BRIEF.md](docs/PRODUCT_BRIEF.md) | Problema, hipótesis y estrategia de MVP |
+| [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | Referencia completa de endpoints |
+| [ADR.md](docs/ADR.md) | Decisiones arquitectónicas |
+| [CONTRIBUTION_GUIDE.md](docs/CONTRIBUTION_GUIDE.md) | Setup local y flujo de desarrollo |
+| [BACKUP_ROLLBACK_STRATEGY.md](docs/BACKUP_ROLLBACK_STRATEGY.md) | Plan de operaciones y recuperación |
+
+---
+
+<div align="center">
+
+📌 **Proyecto académico** — Universidad Laica Eloy Alfaro de Manabí (ULEAM).
+Desarrollado con fines educativos. Todos los derechos reservados.
+
+</div>

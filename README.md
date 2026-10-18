@@ -6,7 +6,7 @@
 
 [![Backend CI](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/Backend-ci.yml/badge.svg)](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/Backend-ci.yml)
 [![Frontend CI](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/Frontend-ci.yml/badge.svg)](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/Frontend-ci.yml)
-[![Security Audit](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/security-audit.yml/badge.svg)](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/security-audit.yml)
+[![Security Audit](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/npm-audit.yml/badge.svg)](https://github.com/BryanArteaga/BOOKSHARE/actions/workflows/npm-audit.yml)
 [![Node](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)

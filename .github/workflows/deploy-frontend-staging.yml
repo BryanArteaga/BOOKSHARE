@@ -1,7 +1,7 @@
 name: Deploy Frontend to Staging
 
-# Deshabilitado: Vercel CLI tiene problemas en GitHub Actions
-# Usar GitHub Action oficial de Vercel o workflow manual
+# Deploy manual del frontend a staging (Vercel).
+# Requiere los secretos VERCEL_TOKEN, VERCEL_ORG_ID y VERCEL_PROJECT_ID_FRONTEND.
 on:
   workflow_dispatch:
 
@@ -9,13 +9,13 @@ jobs:
   deploy-staging:
     name: Deploy Frontend to Staging
     runs-on: ubuntu-latest
-    
+
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
@@ -33,7 +33,7 @@ jobs:
         working-directory: ./Frontend
         run: npm run build
         env:
-          VITE_API_URL: https://staging-api.bookshare.example.com/api
+          VITE_API_URL: https://staging-api-bookshare.onrender.com/api
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
@@ -48,39 +48,36 @@ jobs:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_FRONTEND }}
         run: |
-          cd Frontend && npx vercel@latest deploy --token=$VERCEL_TOKEN --scope=$VERCEL_ORG_ID > deployment.txt
-          echo "STAGING_URL=$(cat deployment.txt | grep -oP '(?<=https://)([^ ]+)' | head -1)" >> $GITHUB_ENV
+          cd Frontend
+          URL=$(npx vercel@latest deploy --yes --token="$VERCEL_TOKEN" --scope="$VERCEL_ORG_ID" | grep -oP '(?<=https://)\S+' | head -1)
+          if [ -z "$URL" ]; then
+            echo "No se pudo obtener la URL del deploy"
+            exit 1
+          fi
+          echo "STAGING_URL=https://$URL" >> "$GITHUB_ENV"
+          echo "Desplegado en https://$URL"
 
       - name: Health Check
         run: |
-          echo "Waiting for deployment to be ready..."
-          for i in {1..60}; do
-            RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" https://staging-frontend-bookshare.vercel.app/)
+          echo "Comprobando $STAGING_URL"
+          for i in {1..30}; do
+            RESPONSE=$(curl -s -o /dev/null -w "%{http_code}" "$STAGING_URL")
             if [ "$RESPONSE" = "200" ]; then
               echo "Health check passed (HTTP 200)"
               exit 0
             fi
-            echo "Attempt $i/60 - HTTP $RESPONSE"
+            echo "Attempt $i/30 - HTTP $RESPONSE"
             sleep 10
           done
           echo "Health check failed"
           exit 1
 
-      - name: Comment on PR
+      - name: Summary
         if: always()
-        uses: actions/github-script@v6
-        with:
-          script: |
-            const status = '${{ job.status }}';
-            const comment = status === 'success' 
-              ? ':rocket: Frontend staging deployment successful\nURL: https://staging-frontend-bookshare.vercel.app/'
-              : ':x: Frontend staging deployment failed\nCheck logs: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}';
-            
-            if (context.payload.pull_request) {
-              github.rest.issues.createComment({
-                issue_number: context.issue.number,
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                body: comment
-              });
-            }
+        run: |
+          echo "### Deploy Frontend a Staging" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Estado: \`${JOB_STATUS}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- URL: ${STAGING_URL:-no disponible}" >> "$GITHUB_STEP_SUMMARY"
+        env:
+          JOB_STATUS: ${{ job.status }}

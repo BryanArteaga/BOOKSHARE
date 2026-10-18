@@ -52,7 +52,7 @@ express-rate-limit, Multer, Firebase Admin, Swagger.
 Firebase Messaging, Toastify.
 
 **Infraestructura y DevOps:** Docker Compose, GitHub Actions (CI, CD, auditoría diaria),
-SonarCloud, Render (API), Vercel (web).
+SonarCloud, Render (API).
 
 **Calidad:** Jest + Supertest (backend), Vitest + Testing Library (frontend), ESLint.
 
@@ -99,7 +99,7 @@ BOOKSHARE/
 │   ├── Dockerfile
 │   └── .env.example
 ├── docs/                     Documentación técnica y de producto
-├── .github/workflows/        6 pipelines de CI/CD
+├── .github/workflows/        5 pipelines de CI/CD
 └── docker-compose.yml
 ```
 
@@ -173,7 +173,7 @@ La API expone alrededor de 50 endpoints documentados con OpenAPI 3.0:
 
 ## CI/CD
 
-Seis pipelines en GitHub Actions:
+Cinco pipelines en GitHub Actions:
 
 | Pipeline | Trigger | Qué hace |
 |---|---|---|
@@ -182,7 +182,6 @@ Seis pipelines en GitHub Actions:
 | Security Audit | push/PR y diario 02:00 UTC | `npm audit` en ambos paquetes, falla solo con vulnerabilidades críticas |
 | SonarCloud | push/PR en `main`, `develop` | Análisis estático y de seguridad |
 | Deploy Backend | push en `develop` | Deploy a staging en Render con health check |
-| Deploy Frontend | manual (`workflow_dispatch`) | Build con secrets y deploy a staging en Vercel |
 
 ## Seguridad
 

@@ -30,6 +30,8 @@ calificaciones.
 > El análisis completo de problema, hipótesis y estrategia de MVP está en
 > [`docs/PRODUCT_BRIEF.md`](docs/PRODUCT_BRIEF.md).
 
+**Demo en vivo:** https://bookshare-enathcaeb6ejhncv.eastus-01.azurewebsites.net/
+
 ## Funcionalidades
 
 | Módulo | Descripción |
@@ -105,7 +107,7 @@ BOOKSHARE/
 
 ## Puesta en marcha
 
-Requisitos: Node.js 18+, npm y, opcionalmente, Docker.
+Requisitos: Node.js 22+, npm y, opcionalmente, Docker.
 
 ### 1. Backend
 
